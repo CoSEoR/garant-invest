@@ -1,0 +1,81 @@
+<section class="bg-gradient-to-b from-slate-900 to-slate-800 text-white">
+  <div class="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[1.2fr_0.8fr] lg:py-28">
+    <div>
+      <p class="mb-4 inline-flex rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-slate-200">
+        Консалтинг · Коммерция · Управление
+      </p>
+      <h1 class="max-w-2xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
+        Помогаем принимать решения, которые работают
+      </h1>
+      <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">
+        Демонстрационная версия сайта консалтинговой компании. Скоро здесь появятся
+        каталог услуг, статьи, отзывы и личные кабинеты клиентов и консультантов.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="#services" class="rounded-xl bg-white px-5 py-3 text-sm font-semibold text-slate-900 transition hover:bg-slate-100">
+          Смотреть услуги
+        </a>
+        <a href="/health" class="rounded-xl border border-white/30 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10">
+          Проверить статус системы
+        </a>
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur">
+      <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">Этап 0 завершён</h2>
+      <ul class="mt-4 space-y-3 text-sm text-slate-200">
+        <li class="flex gap-3"><span class="text-emerald-400">✓</span> Express + EJS + Tailwind + Vite</li>
+        <li class="flex gap-3"><span class="text-emerald-400">✓</span> PostgreSQL и Prisma-миграции</li>
+        <li class="flex gap-3"><span class="text-emerald-400">✓</span> Сессии, Helmet, CSRF, rate-limit</li>
+        <li class="flex gap-3"><span class="text-emerald-400">✓</span> Логирование pino</li>
+        <li class="flex gap-3"><span class="text-emerald-400">✓</span> Vitest + Supertest</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="services" class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <p class="text-sm font-semibold uppercase tracking-wider text-slate-500">Каталог</p>
+      <h2 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Услуги компании</h2>
+    </div>
+    <p class="max-w-md text-sm text-slate-500">
+      Каталог будет получать данные из базы. Сейчас показаны демонстрационные карточки.
+    </p>
+  </div>
+
+  <div class="mt-8 grid gap-5 md:grid-cols-3">
+    <% const services = [
+      { title: 'Стратегия развития', text: 'Анализ рынка, целей и ресурсов для построения реалистичного плана роста.' },
+      { title: 'Оптимизация процессов', text: 'Поиск узких мест в операционной деятельности и подготовка решений.' },
+      { title: 'Управление командой', text: 'Настройка ролей, мотивации и прозрачных показателей результата.' }
+    ]; %>
+    <% services.forEach((service) => { %>
+      <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="mb-4 h-10 w-10 rounded-lg bg-slate-100"></div>
+        <h3 class="text-lg font-semibold text-slate-900"><%= service.title %></h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-600"><%= service.text %></p>
+      </article>
+    <% }); %>
+  </div>
+</section>
+
+<section id="about" class="border-y border-slate-200 bg-white">
+  <div class="mx-auto grid max-w-6xl gap-8 px-4 py-16 sm:px-6 lg:grid-cols-2">
+    <div>
+      <p class="text-sm font-semibold uppercase tracking-wider text-slate-500">О компании</p>
+      <h2 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Практический подход вместо общих рекомендаций</h2>
+    </div>
+    <div class="space-y-4 text-slate-600">
+      <p>
+        Мы помогаем собственникам и руководителям разобраться в коммерческих и управленческих
+        задачах: от оценки ситуации до внедрения изменений.
+      </p>
+      <p>
+        Это заглушка главной страницы. Публичная часть сайта и CMS будут реализованы
+        на следующем этапе согласно плану разработки.
+      </p>
+    </div>
+  </div>
+</section>
