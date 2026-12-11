@@ -5,10 +5,20 @@
       <span class="text-lg font-semibold tracking-tight text-slate-900"><%= appName %></span>
     </a>
 
-    <nav class="flex items-center gap-6 text-sm font-medium text-slate-600" aria-label="Основная навигация">
+    <nav class="flex flex-wrap items-center gap-5 text-sm font-medium text-slate-600" aria-label="Основная навигация">
       <a class="transition hover:text-slate-900" href="/#services">Услуги</a>
       <a class="transition hover:text-slate-900" href="/#about">О компании</a>
-      <a class="transition hover:text-slate-900" href="/health">Статус</a>
+
+      <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+        <a class="transition hover:text-slate-900" href="<%= dashboardPath %>">Кабинет</a>
+        <a class="transition hover:text-slate-900" href="/account/profile">Профиль</a>
+        <form action="/auth/logout" method="post" class="inline-flex">
+          <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+          <button type="submit" class="transition hover:text-slate-900">Выйти</button>
+        </form>
+      <% } else { %>
+        <a class="rounded-lg bg-slate-900 px-4 py-2 text-white transition hover:bg-slate-800" href="/auth/login">Войти</a>
+      <% } %>
     </nav>
   </div>
 </header>

@@ -1,0 +1,12 @@
+<% if (typeof flash !== 'undefined' && flash) { %>
+  <% const tone = flash.type === 'success'
+    ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+    : flash.type === 'error'
+      ? 'border-rose-200 bg-rose-50 text-rose-900'
+      : 'border-sky-200 bg-sky-50 text-sky-900'; %>
+  <div class="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6">
+    <div class="rounded-xl border px-4 py-3 text-sm <%= tone %>" role="status">
+      <%= flash.message %>
+    </div>
+  </div>
+<% } %>

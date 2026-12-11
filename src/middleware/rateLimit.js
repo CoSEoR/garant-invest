@@ -30,4 +30,11 @@ export const strictRateLimiter = buildLimiter({
   message: 'Слишком много попыток. Попробуйте позже.',
 });
 
+/** Логин, активация, сброс пароля. */
+export const authRateLimiter = buildLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  message: 'Слишком много попыток. Попробуйте позже.',
+});
+
 export default globalRateLimiter;

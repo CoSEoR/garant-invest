@@ -14,6 +14,8 @@ import {
   doubleCsrfProtection,
   ensureCsrfSession,
 } from './middleware/csrf.js';
+import { attachUser } from './middleware/auth.js';
+import { loadFlash } from './middleware/flash.js';
 import { globalRateLimiter } from './middleware/rateLimit.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 import routes from './routes/index.js';
@@ -29,6 +31,11 @@ app.set('trust proxy', config.trustProxy ? 1 : false);
 app.set('view engine', 'ejs');
 app.set('views', viewsDir);
 app.set('layout', 'layouts/base');
+
+app.locals.appName = 'Garant Invest';
+app.locals.appUrl = config.appUrl;
+app.locals.defaultTimezone = config.defaultTimezone;
+app.locals.currentYear = new Date().getFullYear();
 
 if (!config.isTest) {
   app.use(
@@ -72,16 +79,15 @@ app.use(sessionMiddleware);
 app.use(ensureCsrfSession);
 app.use(doubleCsrfProtection);
 app.use(csrfTokenLocals);
+app.use(attachUser);
+app.use(loadFlash);
 app.use(globalRateLimiter);
 
 app.use(expressLayouts);
 
 app.use((req, res, next) => {
-  res.locals.appName = 'Garant Invest';
-  res.locals.appUrl = config.appUrl;
-  res.locals.defaultTimezone = config.defaultTimezone;
-  res.locals.currentYear = new Date().getFullYear();
   res.locals.currentPath = req.path;
+  res.locals.dashboardPath = req.user ? `/${req.user.role.toLowerCase()}` : '/auth/login';
   next();
 });
 

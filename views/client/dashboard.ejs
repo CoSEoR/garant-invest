@@ -1,0 +1,37 @@
+<section class="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="text-sm font-semibold uppercase tracking-wider text-slate-500">Личный кабинет</p>
+      <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Здравствуйте, <%= currentUser.firstName %>!</h1>
+      <p class="mt-2 text-slate-600">Здесь будут отображаться ваши заявки, консультации и оплаты.</p>
+    </div>
+    <a href="/account/profile" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
+      Настройки профиля
+    </a>
+  </div>
+
+  <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <p class="text-sm text-slate-500">Заявки</p>
+      <p class="mt-2 text-3xl font-bold text-slate-900"><%= requestsCount %></p>
+      <p class="mt-2 text-sm text-slate-500">Заявок на консультации</p>
+    </div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <p class="text-sm text-slate-500">Консультации</p>
+      <p class="mt-2 text-3xl font-bold text-slate-900"><%= consultationsCount %></p>
+      <p class="mt-2 text-sm text-slate-500">Всего консультаций</p>
+    </div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <p class="text-sm text-slate-500">Часовой пояс</p>
+      <p class="mt-2 text-lg font-semibold text-slate-900"><%= currentUser.timezone %></p>
+      <p class="mt-2 text-sm text-slate-500">Время в интерфейсе будет отображаться в вашей зоне</p>
+    </div>
+  </div>
+
+  <div class="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white/60 p-8 text-center">
+    <h2 class="text-lg font-semibold text-slate-900">Заявок пока нет</h2>
+    <p class="mt-2 text-sm text-slate-600">
+      Форма подачи заявки на вводную консультацию появится на этапе 4.
+    </p>
+  </div>
+</section>
