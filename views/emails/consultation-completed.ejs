@@ -1,0 +1,17 @@
+<h1 style="margin:0 0 16px;font-size:24px;line-height:32px;color:#0f3d5c;">Спасибо за консультацию</h1>
+<p style="margin:0 0 12px;font-size:16px;line-height:24px;">Здравствуйте, <%= firstName %>!</p>
+<p style="margin:0 0 16px;font-size:16px;line-height:24px;">
+  Консультация<% if (consultationNumber) { %> №<strong><%= consultationNumber %></strong><% } %> завершена.
+  Мы будем благодарны за короткий отзыв — это помогает нам улучшать сервис.
+</p>
+<% if (link) { %>
+  <p style="margin:0 0 20px;">
+    <a href="<%= link %>" style="display:inline-block;padding:14px 24px;background-color:#0f3d5c;color:#ffffff;font-size:16px;font-weight:600;text-decoration:none;border-radius:8px;">
+      Оставить отзыв
+    </a>
+  </p>
+  <p style="margin:0;font-size:13px;line-height:20px;color:#6b7280;word-break:break-all;">
+    Ссылка действует 2 недели и становится недействительной после отправки отзыва.<br />
+    <a href="<%= link %>" style="color:#0f3d5c;"><%= link %></a>
+  </p>
+<% } %>

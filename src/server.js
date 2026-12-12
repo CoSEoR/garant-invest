@@ -3,12 +3,14 @@ import config from './config/env.js';
 import prisma from './config/database.js';
 import { logger } from './config/logger.js';
 import { sessionPool } from './config/session.js';
+import { startJobs, stopJobs } from './jobs/index.js';
 
 const server = app.listen(config.port, () => {
   logger.info(
     { port: config.port, env: config.nodeEnv, url: config.appUrl },
     'Приложение запущено',
   );
+  startJobs();
 });
 
 let shuttingDown = false;
@@ -20,6 +22,8 @@ async function shutdown(signal) {
   shuttingDown = true;
 
   logger.info({ signal }, 'Остановка приложения');
+
+  stopJobs();
 
   server.close(async (error) => {
     if (error) {

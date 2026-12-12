@@ -1,0 +1,18 @@
+<h1 style="margin:0 0 16px;font-size:24px;line-height:32px;color:#0f3d5c;"><%= heading || title || 'Уведомление' %></h1>
+<p style="margin:0 0 12px;font-size:16px;line-height:24px;">Здравствуйте, <%= firstName || 'коллега' %>!</p>
+<% if (intro) { %>
+  <p style="margin:0 0 16px;font-size:16px;line-height:24px;"><%= intro %></p>
+<% } %>
+<% if (message) { %>
+  <div style="margin:0 0 20px;padding:16px;background-color:#f3f6f8;border-radius:8px;font-size:15px;line-height:23px;color:#374151;">
+    <%= message %>
+  </div>
+<% } %>
+<% if (link) { %>
+  <p style="margin:0 0 28px;">
+    <a href="<%= link %>" style="display:inline-block;padding:14px 24px;background-color:#0f3d5c;color:#ffffff;font-size:16px;font-weight:600;text-decoration:none;border-radius:8px;">
+      <%= actionText || 'Открыть на сайте' %>
+    </a>
+  </p>
+  <p style="margin:0;font-size:13px;line-height:20px;color:#6b7280;word-break:break-all;"><%= link %></p>
+<% } %>

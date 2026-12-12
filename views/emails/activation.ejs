@@ -1,0 +1,20 @@
+<h1 style="margin:0 0 16px;font-size:24px;line-height:32px;color:#0f3d5c;">Активация аккаунта</h1>
+<p style="margin:0 0 12px;font-size:16px;line-height:24px;">Здравствуйте, <%= firstName %>!</p>
+<p style="margin:0 0 20px;font-size:16px;line-height:24px;">
+  <% if (requestNumber) { %>
+    Ваша заявка №<strong><%= requestNumber %></strong> принята. Для доступа в личный кабинет задайте пароль.
+  <% } else { %>
+    Для доступа в личный кабинет задайте пароль. Ссылка действует бессрочно и может быть использована один раз.
+  <% } %>
+</p>
+<p style="margin:0 0 28px;">
+  <a href="<%= link %>" style="display:inline-block;padding:14px 24px;background-color:#0f3d5c;color:#ffffff;font-size:16px;font-weight:600;text-decoration:none;border-radius:8px;">
+    Задать пароль
+  </a>
+</p>
+<p style="margin:0 0 8px;font-size:14px;line-height:22px;color:#4b5563;">
+  Если кнопка не открывается, скопируйте ссылку в адресную строку браузера:
+</p>
+<p style="margin:0;font-size:13px;line-height:20px;word-break:break-all;">
+  <a href="<%= link %>" style="color:#0f3d5c;"><%= link %></a>
+</p>

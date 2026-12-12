@@ -35,8 +35,12 @@ const envSchema = z.object({
 
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().int().positive().default(587),
+  SMTP_SECURE: z.enum(['true', 'false']).optional(),
   SMTP_USER: z.string().optional(),
   SMTP_PASSWORD: z.string().optional(),
+  // Альтернативные имена переменных из задания; используются, если SMTP_* не заданы.
+  SENDERMAIL: z.string().optional(),
+  SENDERMAILPASSWORD: z.string().optional(),
   MAIL_FROM: z.string().optional(),
 
   ADMIN_EMAIL: z.string().optional(),
@@ -67,6 +71,14 @@ if (!parsed.success) {
 
 const env = parsed.data;
 
+const smtpUser = env.SMTP_USER || env.SENDERMAIL || null;
+const smtpPassword = env.SMTP_PASSWORD || env.SENDERMAILPASSWORD || null;
+const smtpHost = env.SMTP_HOST || null;
+const smtpSecure = env.SMTP_SECURE
+  ? env.SMTP_SECURE === 'true'
+  : env.SMTP_PORT === 465;
+const mailFrom = env.MAIL_FROM || (smtpUser ? `Garant Invest <${smtpUser}>` : null);
+
 export const config = Object.freeze({
   nodeEnv: env.NODE_ENV,
   isProduction: env.NODE_ENV === 'production',
@@ -81,11 +93,13 @@ export const config = Object.freeze({
   logLevel: env.NODE_ENV === 'test' ? 'silent' : env.LOG_LEVEL,
   defaultTimezone: env.DEFAULT_TIMEZONE,
   smtp: {
-    host: env.SMTP_HOST,
+    host: smtpHost,
     port: env.SMTP_PORT,
-    user: env.SMTP_USER,
-    password: env.SMTP_PASSWORD,
-    from: env.MAIL_FROM,
+    secure: smtpSecure,
+    user: smtpUser,
+    password: smtpPassword,
+    from: mailFrom,
+    configured: Boolean(smtpHost && smtpUser && smtpPassword),
   },
   admin: {
     email: env.ADMIN_EMAIL,

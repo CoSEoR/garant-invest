@@ -1,0 +1,21 @@
+<h1 style="margin:0 0 16px;font-size:24px;line-height:32px;color:#0f3d5c;">Консультация отменена</h1>
+<p style="margin:0 0 12px;font-size:16px;line-height:24px;">Здравствуйте, <%= firstName %>!</p>
+<p style="margin:0 0 16px;font-size:16px;line-height:24px;">
+  <% if (consultationNumber) { %>Консультация №<strong><%= consultationNumber %></strong> отменена.<% } else { %>Консультация отменена.<% } %>
+  <% if (cancelledByLabel) { %>Инициатор: <strong><%= cancelledByLabel %></strong>.<% } %>
+</p>
+<div style="margin:0 0 20px;padding:16px;background-color:#f3f6f8;border-radius:8px;font-size:15px;line-height:23px;color:#374151;">
+  <% if (startAt) { %><p style="margin:0 0 6px;"><strong>Была запланирована:</strong> <%= formatDateRange(startAt, endAt, timezone) %></p><% } %>
+  <% if (cancellationReason) { %><p style="margin:0 0 6px;"><strong>Причина:</strong> <%= cancellationReason %></p><% } %>
+  <% if (refunded) { %><p style="margin:0;"><strong>Оплата:</strong> возвращена.</p><% } %>
+</div>
+<p style="margin:0 0 8px;font-size:16px;line-height:24px;">
+  Вы можете согласовать новую консультацию в личном кабинете.
+</p>
+<% if (link) { %>
+  <p style="margin:0 0 28px;">
+    <a href="<%= link %>" style="display:inline-block;padding:14px 24px;background-color:#0f3d5c;color:#ffffff;font-size:16px;font-weight:600;text-decoration:none;border-radius:8px;">
+      Открыть личный кабинет
+    </a>
+  </p>
+<% } %>

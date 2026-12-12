@@ -1,0 +1,16 @@
+<h1 style="margin:0 0 16px;font-size:24px;line-height:32px;color:#0f3d5c;">Новый отзыв на модерацию</h1>
+<p style="margin:0 0 16px;font-size:16px;line-height:24px;">В системе появился новый отзыв клиента.</p>
+<div style="margin:0 0 20px;padding:16px;background-color:#f3f6f8;border-radius:8px;font-size:15px;line-height:23px;color:#374151;">
+  <% if (clientName) { %><p style="margin:0 0 6px;"><strong>Клиент:</strong> <%= clientName %></p><% } %>
+  <% if (consultantName) { %><p style="margin:0 0 6px;"><strong>Консультант:</strong> <%= consultantName %></p><% } %>
+  <% if (serviceTitle) { %><p style="margin:0 0 6px;"><strong>Направление:</strong> <%= serviceTitle %></p><% } %>
+  <% if (rating) { %><p style="margin:0 0 6px;"><strong>Оценка:</strong> <%= rating %> из 5</p><% } %>
+  <% if (comment) { %><p style="margin:0;"><strong>Комментарий:</strong> <%= comment %></p><% } %>
+</div>
+<% if (link) { %>
+  <p style="margin:0 0 28px;">
+    <a href="<%= link %>" style="display:inline-block;padding:14px 24px;background-color:#0f3d5c;color:#ffffff;font-size:16px;font-weight:600;text-decoration:none;border-radius:8px;">
+      Перейти к модерации
+    </a>
+  </p>
+<% } %>

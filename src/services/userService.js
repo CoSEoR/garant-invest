@@ -6,6 +6,7 @@ import { recordAudit } from './auditService.js';
 import { deleteUserSessions } from './sessionService.js';
 import { issueToken } from './tokenService.js';
 import { logTokenLink } from './tokenLinkService.js';
+import { enqueueAccountSetupEmail } from './notificationService.js';
 
 const CONSULTANT_INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -28,16 +29,30 @@ export async function issueActivationForUser(userId, actorId = null) {
     return { ok: false, code: 'invalid_status' };
   }
 
-  const { rawToken } = await issueToken({ userId: user.id, type, expiresInMs });
-  const link = logTokenLink(user, type, rawToken);
+  const { rawToken, tokenHash } = await prisma.$transaction(async (tx) => {
+    const token = await issueToken({ userId: user.id, type, expiresInMs }, tx);
 
-  await recordAudit({
-    actorId,
-    action: 'user.activation_link_issued',
-    entityType: 'User',
-    entityId: user.id,
-    metadata: { tokenType: type },
+    await enqueueAccountSetupEmail(tx, {
+      user,
+      rawToken: token.rawToken,
+      tokenHash: token.tokenHash,
+    });
+
+    await recordAudit(
+      {
+        actorId,
+        action: 'user.activation_link_issued',
+        entityType: 'User',
+        entityId: user.id,
+        metadata: { tokenType: type },
+      },
+      tx,
+    );
+
+    return token;
   });
+
+  const link = logTokenLink(user, type, rawToken);
 
   return { ok: true, user, type, rawToken, link };
 }

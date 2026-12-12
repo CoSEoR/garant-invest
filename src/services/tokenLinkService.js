@@ -11,8 +11,8 @@ export function buildTokenLink(rawToken, type) {
 }
 
 /**
- * На этапе 1 письма ещё не отправляются (этап 2). Ссылка пишется в лог,
- * чтобы сценарий активации можно было проверить вручную.
+ * Дублирует ссылку с токеном в лог для ручной проверки в dev-режиме.
+ * Основная доставка идёт через email_outbox (этап 2).
  */
 export function logTokenLink(user, type, rawToken) {
   const link = buildTokenLink(rawToken, type);

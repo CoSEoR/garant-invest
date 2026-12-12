@@ -1,0 +1,32 @@
+<h1 style="margin:0 0 16px;font-size:24px;line-height:32px;color:#0f3d5c;">Консультация создана</h1>
+<p style="margin:0 0 12px;font-size:16px;line-height:24px;">Здравствуйте, <%= firstName %>!</p>
+<p style="margin:0 0 16px;font-size:16px;line-height:24px;">
+  <% if (consultationNumber) { %>Консультация №<strong><%= consultationNumber %></strong> создана.<% } else { %>Для вас создана консультация.<% } %>
+</p>
+<div style="margin:0 0 20px;padding:16px;background-color:#f3f6f8;border-radius:8px;font-size:15px;line-height:23px;color:#374151;">
+  <p style="margin:0 0 6px;"><strong>Дата и время:</strong> <%= formatDateRange(startAt, endAt, timezone) %></p>
+  <p style="margin:0 0 6px;"><strong>Часовой пояс:</strong> <%= formatTimezoneLabel(timezone) %></p>
+  <% if (consultantName) { %><p style="margin:0 0 6px;"><strong>Консультант:</strong> <%= consultantName %></p><% } %>
+  <% if (serviceTitle) { %><p style="margin:0 0 6px;"><strong>Услуга:</strong> <%= serviceTitle %></p><% } %>
+  <% if (formatLabel) { %><p style="margin:0 0 6px;"><strong>Формат:</strong> <%= formatLabel %></p><% } %>
+  <% if (placeName) { %><p style="margin:0 0 6px;"><strong>Место:</strong> <%= placeName %></p><% } %>
+  <% if (locationDetails) { %><p style="margin:0 0 6px;"><strong>Подключение:</strong> <%= locationDetails %></p><% } %>
+  <% if (price) { %><p style="margin:0;"><strong>Стоимость:</strong> <%= price %> ₽</p><% } %>
+</div>
+<% if (paymentLink) { %>
+  <p style="margin:0 0 20px;font-size:16px;line-height:24px;">Для подтверждения участия необходимо оплатить консультацию.</p>
+  <p style="margin:0 0 28px;">
+    <a href="<%= paymentLink %>" style="display:inline-block;padding:14px 24px;background-color:#0f3d5c;color:#ffffff;font-size:16px;font-weight:600;text-decoration:none;border-radius:8px;">
+      Перейти к оплате
+    </a>
+  </p>
+<% } else if (link) { %>
+  <p style="margin:0 0 28px;">
+    <a href="<%= link %>" style="display:inline-block;padding:14px 24px;background-color:#0f3d5c;color:#ffffff;font-size:16px;font-weight:600;text-decoration:none;border-radius:8px;">
+      Открыть личный кабинет
+    </a>
+  </p>
+<% } %>
+<% if (clientNote) { %>
+  <p style="margin:0 0 8px;font-size:14px;line-height:22px;color:#4b5563;"><strong>Примечание:</strong> <%= clientNote %></p>
+<% } %>

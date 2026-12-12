@@ -71,6 +71,9 @@ export async function cleanupTestData() {
   const serviceIds = services.map((service) => service.id);
 
   if (ids.length > 0) {
+    await prisma.emailOutbox.deleteMany({
+      where: { toEmail: { endsWith: '@test.local' } },
+    });
     await prisma.review.deleteMany({
       where: {
         OR: [{ clientId: { in: ids } }, { consultantId: { in: ids } }],

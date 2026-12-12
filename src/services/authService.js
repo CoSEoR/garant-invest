@@ -8,6 +8,10 @@ import { recordAudit } from './auditService.js';
 import { deleteUserSessions } from './sessionService.js';
 import { findUsableToken, issueToken, markTokenUsed, revokeOtherTokens } from './tokenService.js';
 import { SETUP_TOKEN_TYPES, logTokenLink } from './tokenLinkService.js';
+import {
+  enqueueAccountSetupEmail,
+  enqueuePasswordResetEmail,
+} from './notificationService.js';
 
 const DUMMY_HASH = bcrypt.hashSync('dummy-password-for-timing', config.isTest ? 4 : 12);
 
@@ -74,16 +78,38 @@ export async function requestPasswordReset(emailInput) {
     return { handled: false };
   }
 
-  const { rawToken } = await issueToken({ userId: user.id, type, expiresInMs });
-  const link = logTokenLink(user, type, rawToken);
+  const { rawToken } = await prisma.$transaction(async (tx) => {
+    const token = await issueToken({ userId: user.id, type, expiresInMs }, tx);
 
-  await recordAudit({
-    actorId: null,
-    action: 'user.password_reset_requested',
-    entityType: 'User',
-    entityId: user.id,
-    metadata: { tokenType: type },
+    if (type === 'PASSWORD_RESET') {
+      await enqueuePasswordResetEmail(tx, {
+        user,
+        rawToken: token.rawToken,
+        tokenHash: token.tokenHash,
+      });
+    } else {
+      await enqueueAccountSetupEmail(tx, {
+        user,
+        rawToken: token.rawToken,
+        tokenHash: token.tokenHash,
+      });
+    }
+
+    await recordAudit(
+      {
+        actorId: null,
+        action: 'user.password_reset_requested',
+        entityType: 'User',
+        entityId: user.id,
+        metadata: { tokenType: type },
+      },
+      tx,
+    );
+
+    return token;
   });
+
+  const link = logTokenLink(user, type, rawToken);
 
   return { handled: true, user, type, rawToken, link };
 }

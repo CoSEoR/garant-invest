@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light only" />
+    <title><%= title || appName %></title>
+  </head>
+  <body style="margin:0;padding:0;background-color:#f4f6f8;font-family:'Segoe UI',Arial,sans-serif;color:#1f2937;">
+    <% if (preheader) { %>
+      <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">
+        <%= preheader %>
+      </div>
+    <% } %>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f6f8;padding:24px 12px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background-color:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
+            <tr>
+              <td style="padding:24px 32px;background-color:#0f3d5c;">
+                <a href="<%= appUrl %>" style="color:#ffffff;font-size:20px;font-weight:700;text-decoration:none;letter-spacing:0.2px;">
+                  <%= appName %>
+                </a>
+                <div style="color:#b9d4e4;font-size:12px;margin-top:4px;">Консалтинг для бизнеса</div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:32px;">
+                <%- content %>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:20px 32px;background-color:#f9fafb;border-top:1px solid #e5e7eb;color:#6b7280;font-size:12px;line-height:18px;">
+                Это автоматическое письмо. Отвечать на него не нужно.<br />
+                &copy; <%= currentYear %> <%= appName %>. <a href="<%= appUrl %>" style="color:#0f3d5c;">Перейти на сайт</a>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
