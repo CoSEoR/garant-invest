@@ -157,7 +157,7 @@ vite.config.ts.timestamp-*
 .nx/migrate-runs
 
 # Project-specific
-documentation/
+# documentation/
 public/assets/
 public/uploads/*
 !public/uploads/.gitkeep
