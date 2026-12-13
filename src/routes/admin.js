@@ -20,11 +20,22 @@ import {
 } from '../controllers/adminContentController.js';
 import {
   blockUser,
+  changeConsultantAvailability,
   listUsers,
   reissueActivation,
   unblockUser,
 } from '../controllers/adminController.js';
 import { adminDashboard } from '../controllers/dashboardController.js';
+import {
+  adminConsultationDetail,
+  adminConsultations,
+} from '../controllers/consultationController.js';
+import {
+  adminCancelRequest,
+  adminReassignRequest,
+  adminRequestDetail,
+  adminRequests,
+} from '../controllers/requestController.js';
 import { requireRole } from '../middleware/auth.js';
 
 const router = Router();
@@ -35,7 +46,16 @@ router.get('/', adminDashboard);
 router.get('/users', listUsers);
 router.post('/users/:id/block', blockUser);
 router.post('/users/:id/unblock', unblockUser);
+router.post('/users/:id/availability', changeConsultantAvailability);
 router.post('/users/:id/reissue-activation', reissueActivation);
+
+router.get('/requests', adminRequests);
+router.get('/requests/:id', adminRequestDetail);
+router.post('/requests/:id/reassign', adminReassignRequest);
+router.post('/requests/:id/cancel', adminCancelRequest);
+
+router.get('/consultations', adminConsultations);
+router.get('/consultations/:id', adminConsultationDetail);
 
 router.get('/services', servicesList);
 router.get('/services/new', serviceNewForm);

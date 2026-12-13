@@ -1,0 +1,113 @@
+<%
+  const isIntroductory = type === 'INTRODUCTORY';
+  const formatLabels = { ONLINE: 'Онлайн', PHONE: 'По телефону', IN_PERSON: 'Личная встреча' };
+  const durationOptions = Array.from({ length: 16 }, (_, index) => (index + 1) * 30);
+  const selectedDuration = Number(form.durationMinutes ?? 60);
+  const requiresCurrent = ['1', 'on', 'true'].includes(String(form.requiresCurrentConsultant ?? ''));
+  const action = isIntroductory
+    ? `/consultant/requests/${request.id}/consultations/introductory`
+    : `/consultant/requests/${request.id}/consultations/follow-up`;
+%>
+<section class="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6">
+  <a href="/consultant/requests/<%= request.id %>" class="text-sm font-medium text-slate-600 transition hover:text-slate-900">← К заявке №<%= request.number %></a>
+
+  <div class="mt-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <p class="text-sm font-semibold uppercase tracking-wider text-slate-500">Заявка №<%= request.number %></p>
+    <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900"><%= isIntroductory ? 'Вводная консультация' : 'Повторная консультация' %></h1>
+    <p class="mt-2 text-slate-600">
+      Клиент: <%= request.lastName %> <%= request.firstName %> · <%= request.service?.title ?? 'Общая консультация' %>
+    </p>
+    <p class="mt-1 text-sm text-slate-500">Время вводится в вашем часовом поясе: <%= currentUser.timezone %>.</p>
+
+    <% if (isIntroductory) { %>
+      <div class="mt-5 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm leading-relaxed text-sky-900">
+        Вводная консультация всегда бесплатная. По одной заявке можно создать только одну вводную консультацию.
+        Продолжительность по умолчанию — 60 минут, шаг изменения — 30 минут.
+      </div>
+    <% } %>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="mt-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800" role="alert">
+        <%= error %>
+      </div>
+    <% } %>
+
+    <form action="<%= action %>" method="post" class="mt-6 space-y-5">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+      <div class="grid gap-4 sm:grid-cols-3">
+        <label class="block">
+          <span class="mb-1.5 block text-sm font-medium text-slate-700">Дата *</span>
+          <input type="date" name="date" required value="<%= form.date ?? '' %>"
+            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-200">
+        </label>
+        <label class="block">
+          <span class="mb-1.5 block text-sm font-medium text-slate-700">Время начала *</span>
+          <input type="time" name="time" required value="<%= form.time ?? '' %>"
+            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-200">
+        </label>
+        <label class="block">
+          <span class="mb-1.5 block text-sm font-medium text-slate-700">Продолжительность *</span>
+          <select name="durationMinutes" required
+            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-200">
+            <% durationOptions.forEach((minutes) => { %>
+              <option value="<%= minutes %>" <%= selectedDuration === minutes ? 'selected' : '' %>><%= minutes %> минут</option>
+            <% }); %>
+          </select>
+        </label>
+      </div>
+
+      <label class="block">
+        <span class="mb-1.5 block text-sm font-medium text-slate-700">Место проведения *</span>
+        <select name="placeId" required
+          class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-200">
+          <option value="">Выберите место</option>
+          <% places.forEach((place) => { %>
+            <option value="<%= place.id %>" <%= String(form.placeId ?? '') === place.id ? 'selected' : '' %>>
+              <%= place.name %> — <%= formatLabels[place.format] ?? place.format %>
+            </option>
+          <% }); %>
+        </select>
+        <span class="mt-1 block text-xs text-slate-500">Формат консультации определяется автоматически по месту проведения.</span>
+      </label>
+
+      <label class="block">
+        <span class="mb-1.5 block text-sm font-medium text-slate-700">Ссылка, телефон или адрес *</span>
+        <input name="locationDetails" required maxlength="500" value="<%= form.locationDetails ?? '' %>"
+          placeholder="Ссылка на комнату, номер телефона или адрес встречи"
+          class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-200">
+      </label>
+
+      <% if (!isIntroductory) { %>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="block">
+            <span class="mb-1.5 block text-sm font-medium text-slate-700">Стоимость, ₽ *</span>
+            <input name="price" required inputmode="decimal" value="<%= form.price ?? '' %>"
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-200">
+            <span class="mt-1 block text-xs text-slate-500">Можно изменить. Значение сохраняется снимком.</span>
+          </label>
+          <div class="flex items-end pb-2">
+            <label class="flex items-start gap-3 text-sm leading-relaxed text-slate-700">
+              <input type="checkbox" name="requiresCurrentConsultant" value="on" class="mt-1 h-4 w-4 rounded border-slate-300" <%= requiresCurrent ? 'checked' : '' %>>
+              <span>Требуется именно я как консультант. Если я недоступен или у меня пересечение расписания, консультация не создастся.</span>
+            </label>
+          </div>
+        </div>
+      <% } %>
+
+      <label class="block">
+        <span class="mb-1.5 block text-sm font-medium text-slate-700">Примечание для клиента</span>
+        <textarea name="clientNote" rows="4" maxlength="2000"
+          class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+          placeholder="Необязательно"><%= form.clientNote ?? '' %></textarea>
+      </label>
+
+      <div class="flex flex-wrap items-center gap-3 border-t border-slate-200 pt-5">
+        <button type="submit" class="rounded-xl bg-slate-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-slate-800">
+          Создать консультацию
+        </button>
+        <a href="/consultant/requests/<%= request.id %>" class="text-sm font-medium text-slate-600 hover:text-slate-900">Отмена</a>
+      </div>
+    </form>
+  </div>
+</section>

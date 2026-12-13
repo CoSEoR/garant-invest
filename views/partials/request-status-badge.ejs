@@ -1,0 +1,20 @@
+<%
+  const requestStatusLabels = {
+    NEW: 'Новая',
+    ASSIGNED: 'Назначена консультанту',
+    IN_PROGRESS: 'В работе',
+    CLOSED: 'Закрыта',
+    CANCELLED: 'Отменена',
+  };
+  const requestStatusTones = {
+    NEW: 'bg-sky-50 text-sky-800 border-sky-200',
+    ASSIGNED: 'bg-indigo-50 text-indigo-800 border-indigo-200',
+    IN_PROGRESS: 'bg-amber-50 text-amber-800 border-amber-200',
+    CLOSED: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    CANCELLED: 'bg-rose-50 text-rose-800 border-rose-200',
+  };
+  const badgeStatus = typeof status !== 'undefined' ? status : null;
+%>
+<span class="inline-flex rounded-full border px-2.5 py-1 text-xs font-medium <%= requestStatusTones[badgeStatus] ?? 'border-slate-200 bg-slate-50 text-slate-700' %>">
+  <%= requestStatusLabels[badgeStatus] ?? badgeStatus %>
+</span>

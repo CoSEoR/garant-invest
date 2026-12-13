@@ -38,7 +38,7 @@ export const NOTIFICATION_EVENTS = Object.freeze({
     recipients: ['CLIENT'],
     template: 'request-status-changed',
     stage: 4,
-    ready: false,
+    ready: true,
     description: 'Статус заявки изменён (кроме назначения консультанта)',
     subject: (payload) =>
       payload.requestNumber
@@ -73,7 +73,7 @@ export const NOTIFICATION_EVENTS = Object.freeze({
     recipients: ['CLIENT'],
     template: 'consultation-created',
     stage: 5,
-    ready: false,
+    ready: true,
     description: 'Создана консультация',
     subject: (payload) =>
       payload.consultationNumber
@@ -84,7 +84,7 @@ export const NOTIFICATION_EVENTS = Object.freeze({
     recipients: ['CONSULTANT'],
     template: 'consultation-assigned',
     stage: 5,
-    ready: false,
+    ready: true,
     description: 'Консультация назначена другому консультанту',
     subject: (payload) =>
       payload.consultationNumber
@@ -94,8 +94,8 @@ export const NOTIFICATION_EVENTS = Object.freeze({
   CONSULTATION_CANCELLED: {
     recipients: ['CLIENT', 'CONSULTANT'],
     template: 'consultation-cancelled',
-    stage: 6,
-    ready: false,
+    stage: 5,
+    ready: true,
     description: 'Консультация отменена',
     subject: (payload) =>
       payload.consultationNumber
@@ -133,7 +133,7 @@ export const NOTIFICATION_EVENTS = Object.freeze({
     recipients: ['CLIENT'],
     template: 'consultation-no-show',
     stage: 5,
-    ready: false,
+    ready: true,
     description: 'Консультация не состоялась',
     subject: () => 'Консультация не состоялась',
   },
@@ -141,7 +141,7 @@ export const NOTIFICATION_EVENTS = Object.freeze({
     recipients: ['CLIENT'],
     template: 'consultation-completed',
     stage: 5,
-    ready: false,
+    ready: true,
     description: 'Завершение консультации и приглашение оставить отзыв',
     subject: () => 'Спасибо за консультацию — оставьте отзыв',
   },

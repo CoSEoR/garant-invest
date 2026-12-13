@@ -32,6 +32,7 @@
             <th class="px-4 py-3">Роль</th>
             <th class="px-4 py-3">Статус</th>
             <th class="px-4 py-3">Часовой пояс</th>
+            <th class="px-4 py-3">Доступность</th>
             <th class="px-4 py-3">Создан</th>
             <th class="px-4 py-3 text-right">Действия</th>
           </tr>
@@ -51,6 +52,19 @@
                 </span>
               </td>
               <td class="px-4 py-4 text-slate-600"><%= user.timezone %></td>
+              <td class="px-4 py-4">
+                <% if (user.role === 'CONSULTANT') { %>
+                  <form action="/admin/users/<%= user.id %>/availability" method="post">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="hidden" name="isAvailable" value="<%= user.isAvailable ? '0' : '1' %>">
+                    <button type="submit" class="rounded-full border px-2.5 py-1 text-xs font-medium <%= user.isAvailable ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-slate-50 text-slate-600' %>">
+                      <%= user.isAvailable ? 'Доступен' : 'Недоступен' %>
+                    </button>
+                  </form>
+                <% } else { %>
+                  <span class="text-slate-400">—</span>
+                <% } %>
+              </td>
               <td class="px-4 py-4 text-slate-600">
                 <%= new Intl.DateTimeFormat('ru-RU', { dateStyle: 'short' }).format(user.createdAt) %>
               </td>

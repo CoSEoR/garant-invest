@@ -1,0 +1,69 @@
+<section class="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="text-sm font-semibold uppercase tracking-wider text-slate-500">Панель консультанта</p>
+      <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Очередь «Неназначенные»</h1>
+      <p class="mt-2 text-slate-600">В очереди видны только номер заявки, услуга, тема обращения и дата создания.</p>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      <a href="/consultant" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50">В кабинет</a>
+      <a href="/consultant/requests" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50">Мои заявки</a>
+    </div>
+  </div>
+
+  <% if (requests.length === 0) { %>
+    <div class="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white/60 p-8 text-center">
+      <h2 class="text-lg font-semibold text-slate-900">Неназначенных заявок нет</h2>
+      <p class="mt-2 text-sm text-slate-600">Новые заявки появятся здесь, если в момент подачи не было доступных консультантов.</p>
+    </div>
+  <% } else { %>
+    <div class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-sm">
+          <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <tr>
+              <th class="px-4 py-3">Заявка</th>
+              <th class="px-4 py-3">Услуга</th>
+              <th class="px-4 py-3">Тема обращения</th>
+              <th class="px-4 py-3">Дата создания</th>
+              <th class="px-4 py-3 text-right">Действие</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <% requests.forEach((request) => { %>
+              <tr class="align-top">
+                <td class="px-4 py-4 font-semibold text-slate-900">№<%= request.number %></td>
+                <td class="px-4 py-4 text-slate-700"><%= request.service?.title ?? 'Общая консультация' %></td>
+                <td class="px-4 py-4 text-slate-700">
+                  <% const theme = (request.description || '').replace(/\s+/g, ' ').trim(); %>
+                  <%= theme ? (theme.length > 140 ? `${theme.slice(0, 140)}…` : theme) : 'Без описания' %>
+                </td>
+                <td class="px-4 py-4 text-slate-600">
+                  <%= new Intl.DateTimeFormat('ru-RU', { dateStyle: 'short', timeStyle: 'short', timeZone: currentUser.timezone }).format(request.createdAt) %>
+                </td>
+                <td class="px-4 py-4 text-right">
+                  <form action="/consultant/requests/<%= request.id %>/take" method="post" data-confirm="Взять заявку №<%= request.number %> в работу?">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button type="submit" class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800">Взять в работу</button>
+                  </form>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <% if (pagination.totalPages > 1) { %>
+      <nav class="mt-6 flex items-center justify-center gap-3 text-sm" aria-label="Пагинация">
+        <% if (pagination.hasPrevious) { %>
+          <a href="/consultant/queue?page=<%= pagination.page - 1 %>" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-700 hover:bg-slate-50">Назад</a>
+        <% } %>
+        <span class="text-slate-500">Страница <%= pagination.page %> из <%= pagination.totalPages %></span>
+        <% if (pagination.hasNext) { %>
+          <a href="/consultant/queue?page=<%= pagination.page + 1 %>" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-700 hover:bg-slate-50">Вперёд</a>
+        <% } %>
+      </nav>
+    <% } %>
+  <% } %>
+</section>

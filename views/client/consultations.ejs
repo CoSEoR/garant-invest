@@ -1,0 +1,102 @@
+<%
+  const tabs = [
+    ['upcoming', 'Предстоящие'],
+    ['completed', 'Завершённые'],
+    ['cancelled', 'Отменённые'],
+    ['no_show', 'Несостоявшиеся'],
+    ['all', 'Все'],
+  ];
+  const typeLabels = { INTRODUCTORY: 'Вводная', FOLLOW_UP: 'Повторная' };
+  const formatLabels = { ONLINE: 'Онлайн', PHONE: 'По телефону', IN_PERSON: 'Личная встреча' };
+  const paymentLabels = {
+    NOT_REQUIRED: 'Не требуется',
+    PENDING: 'Ожидает оплаты',
+    PAID: 'Оплачена',
+    REFUNDED: 'Возвращена',
+  };
+  const currentView = typeof view !== 'undefined' ? view : 'upcoming';
+%>
+<section class="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="text-sm font-semibold uppercase tracking-wider text-slate-500">Личный кабинет</p>
+      <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Консультации</h1>
+      <p class="mt-2 text-slate-600">Всего в разделе: <%= pagination.total %></p>
+    </div>
+    <a href="/client" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50">В кабинет</a>
+  </div>
+
+  <nav class="mt-6 flex flex-wrap gap-2" aria-label="Фильтр консультаций">
+    <% tabs.forEach(([key, label]) => { %>
+      <a href="/client/consultations?view=<%= key %>"
+        class="rounded-lg px-3 py-2 text-sm font-medium transition <%= currentView === key ? 'bg-slate-900 text-white' : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' %>">
+        <%= label %>
+      </a>
+    <% }); %>
+  </nav>
+
+  <% if (consultations.length === 0) { %>
+    <div class="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white/60 p-8 text-center">
+      <h2 class="text-lg font-semibold text-slate-900">Консультаций нет</h2>
+      <p class="mt-2 text-sm text-slate-600">Когда консультант согласует время, консультация появится здесь.</p>
+    </div>
+  <% } else { %>
+    <div class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-sm">
+          <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <tr>
+              <th class="px-4 py-3">Дата и время</th>
+              <th class="px-4 py-3">Тип</th>
+              <th class="px-4 py-3">Консультант</th>
+              <th class="px-4 py-3">Услуга / место</th>
+              <th class="px-4 py-3">Статус</th>
+              <th class="px-4 py-3">Оплата</th>
+              <th class="px-4 py-3 text-right">Действия</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <% consultations.forEach((consultation) => { %>
+              <tr class="align-top">
+                <td class="px-4 py-4">
+                  <p class="font-medium text-slate-900">
+                    <%= new Intl.DateTimeFormat('ru-RU', { dateStyle: 'short', timeStyle: 'short', timeZone: currentUser.timezone }).format(consultation.startAt) %>
+                  </p>
+                  <p class="text-xs text-slate-500"><%= consultation.durationMinutes %> минут</p>
+                </td>
+                <td class="px-4 py-4 text-slate-700"><%= typeLabels[consultation.type] ?? consultation.type %></td>
+                <td class="px-4 py-4 text-slate-700">
+                  <%= consultation.consultant.lastName %> <%= consultation.consultant.firstName %>
+                </td>
+                <td class="px-4 py-4 text-slate-700">
+                  <%= consultation.serviceTitle ?? 'Общая консультация' %>
+                  <p class="text-xs text-slate-500"><%= consultation.placeName ?? '' %> · <%= formatLabels[consultation.format] ?? consultation.format %></p>
+                </td>
+                <td class="px-4 py-4"><%- include('../partials/consultation-status-badge', { status: consultation.status }) %></td>
+                <td class="px-4 py-4 text-slate-700">
+                  <%= Number(consultation.price) > 0 ? `${Number(consultation.price).toFixed(2)} ₽` : 'Бесплатно' %>
+                  <p class="text-xs text-slate-500"><%= paymentLabels[consultation.paymentStatus] ?? consultation.paymentStatus %></p>
+                </td>
+                <td class="px-4 py-4 text-right">
+                  <a href="/client/consultations/<%= consultation.id %>" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50">Открыть</a>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <% if (pagination.totalPages > 1) { %>
+      <nav class="mt-6 flex items-center justify-center gap-3 text-sm" aria-label="Пагинация">
+        <% if (pagination.hasPrevious) { %>
+          <a href="/client/consultations?view=<%= currentView %>&page=<%= pagination.page - 1 %>" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-700 hover:bg-slate-50">Назад</a>
+        <% } %>
+        <span class="text-slate-500">Страница <%= pagination.page %> из <%= pagination.totalPages %></span>
+        <% if (pagination.hasNext) { %>
+          <a href="/client/consultations?view=<%= currentView %>&page=<%= pagination.page + 1 %>" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-700 hover:bg-slate-50">Вперёд</a>
+        <% } %>
+      </nav>
+    <% } %>
+  <% } %>
+</section>

@@ -1,0 +1,72 @@
+<section class="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <a href="/client/requests" class="text-sm font-medium text-slate-600 transition hover:text-slate-900">← Мои заявки</a>
+    <%- include('../partials/request-status-badge', { status: request.status }) %>
+  </div>
+
+  <div class="mt-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <p class="text-sm font-semibold uppercase tracking-wider text-slate-500">Заявка</p>
+    <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">№<%= request.number %></h1>
+    <p class="mt-2 text-sm text-slate-500">
+      Создана <%= new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long', timeStyle: 'short', timeZone: currentUser.timezone }).format(request.createdAt) %>
+    </p>
+
+    <dl class="mt-6 grid gap-4 sm:grid-cols-2">
+      <div>
+        <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Услуга</dt>
+        <dd class="mt-1 text-slate-900"><%= request.service?.title ?? 'Общая консультация' %></dd>
+      </div>
+      <div>
+        <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Консультант</dt>
+        <dd class="mt-1 text-slate-900">
+          <% if (request.consultant) { %>
+            <%= request.consultant.lastName %> <%= request.consultant.firstName %> <%= request.consultant.middleName ?? '' %>
+            <span class="block text-sm text-slate-500"><%= request.consultant.email %></span>
+          <% } else { %>
+            Ещё не назначен
+          <% } %>
+        </dd>
+      </div>
+    </dl>
+
+    <div class="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <h2 class="text-sm font-semibold text-slate-900">Контактные данные из заявки</h2>
+      <p class="mt-2 text-sm text-slate-700"><%= request.lastName %> <%= request.firstName %> <%= request.middleName ?? '' %></p>
+      <p class="text-sm text-slate-700"><%= request.email %></p>
+      <p class="text-sm text-slate-700"><%= request.phone %></p>
+    </div>
+
+    <div class="mt-6">
+      <h2 class="text-sm font-semibold text-slate-900">Описание вопроса</h2>
+      <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-700"><%= request.description || 'Описание не указано.' %></p>
+    </div>
+
+    <div class="mt-6">
+      <h2 class="text-sm font-semibold text-slate-900">Консультации по заявке</h2>
+      <% if (request.consultations.length === 0) { %>
+        <p class="mt-2 text-sm text-slate-500">Консультаций пока нет. Консультант согласует время и создаст запись.</p>
+      <% } else { %>
+        <ul class="mt-3 divide-y divide-slate-100">
+          <% request.consultations.forEach((consultation) => { %>
+            <li class="flex flex-wrap items-center justify-between gap-3 py-3">
+              <div>
+                <a href="/client/consultations/<%= consultation.id %>" class="font-medium text-slate-900 hover:underline">
+                  <%= consultation.type === 'INTRODUCTORY' ? 'Вводная' : 'Повторная' %> ·
+                  <%= new Intl.DateTimeFormat('ru-RU', { dateStyle: 'short', timeStyle: 'short', timeZone: currentUser.timezone }).format(consultation.startAt) %>
+                </a>
+                <p class="text-xs text-slate-500"><%= consultation.placeName ?? '' %> · <%= consultation.durationMinutes %> минут</p>
+              </div>
+              <%- include('../partials/consultation-status-badge', { status: consultation.status }) %>
+            </li>
+          <% }); %>
+        </ul>
+      <% } %>
+    </div>
+
+    <% if (request.status === 'CANCELLED' && request.cancelledAt) { %>
+      <p class="mt-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+        Заявка отменена <%= new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long', timeStyle: 'short', timeZone: currentUser.timezone }).format(request.cancelledAt) %>.
+      </p>
+    <% } %>
+  </div>
+</section>

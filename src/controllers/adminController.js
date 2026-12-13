@@ -4,6 +4,7 @@ import { isUuid } from '../utils/normalize.js';
 import { clientIp } from '../utils/http.js';
 import { setFlash } from '../middleware/flash.js';
 import { issueActivationForUser, setUserBlocked } from '../services/userService.js';
+import { setConsultantAvailability } from '../services/consultationService.js';
 
 const PAGE_SIZE = 50;
 
@@ -24,6 +25,7 @@ export async function listUsers(req, res) {
         lastName: true,
         middleName: true,
         timezone: true,
+        isAvailable: true,
         activatedAt: true,
         blockedAt: true,
         createdAt: true,
@@ -79,6 +81,42 @@ async function changeBlockedState(req, res, blocked) {
     req,
     'success',
     blocked ? 'Пользователь заблокирован, его сессии завершены.' : 'Пользователь разблокирован.',
+  );
+  return res.redirect('/admin/users');
+}
+
+export async function changeConsultantAvailability(req, res) {
+  const { id } = req.params;
+  if (!isUuid(id)) {
+    setFlash(req, 'error', 'Пользователь не найден.');
+    return res.redirect('/admin/users');
+  }
+
+  const isAvailable = ['1', 'on', 'true'].includes(String(req.body?.isAvailable ?? ''));
+  const result = await setConsultantAvailability({
+    consultantId: id,
+    isAvailable,
+    actorId: req.user.id,
+    ipAddress: clientIp(req),
+  });
+
+  if (!result.ok) {
+    setFlash(
+      req,
+      'error',
+      result.code === 'not_found'
+        ? 'Консультант не найден.'
+        : 'Не удалось изменить доступность консультанта.',
+    );
+    return res.redirect('/admin/users');
+  }
+
+  setFlash(
+    req,
+    'success',
+    isAvailable
+      ? 'Доступность консультанта включена.'
+      : 'Доступность консультанта выключена.',
   );
   return res.redirect('/admin/users');
 }

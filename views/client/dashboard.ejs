@@ -3,7 +3,7 @@
     <div>
       <p class="text-sm font-semibold uppercase tracking-wider text-slate-500">Личный кабинет</p>
       <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Здравствуйте, <%= currentUser.firstName %>!</h1>
-      <p class="mt-2 text-slate-600">Здесь будут отображаться ваши заявки, консультации и оплаты.</p>
+      <p class="mt-2 text-slate-600">Здесь отображаются ваши заявки, консультации и оплаты.</p>
     </div>
     <a href="/account/profile" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
       Настройки профиля
@@ -24,14 +24,61 @@
     <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
       <p class="text-sm text-slate-500">Часовой пояс</p>
       <p class="mt-2 text-lg font-semibold text-slate-900"><%= currentUser.timezone %></p>
-      <p class="mt-2 text-sm text-slate-500">Время в интерфейсе будет отображаться в вашей зоне</p>
+      <p class="mt-2 text-sm text-slate-500">Время в интерфейсе отображается в вашей зоне</p>
     </div>
   </div>
 
-  <div class="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white/60 p-8 text-center">
-    <h2 class="text-lg font-semibold text-slate-900">Заявок пока нет</h2>
-    <p class="mt-2 text-sm text-slate-600">
-      Форма подачи заявки на вводную консультацию появится на этапе 4.
-    </p>
+  <div class="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="text-lg font-semibold text-slate-900">Последние заявки</h2>
+      <div class="flex flex-wrap gap-3">
+        <a href="/client/requests" class="text-sm font-medium text-slate-700 underline hover:text-slate-900">Все заявки</a>
+        <a href="/request" class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800">Новая заявка</a>
+      </div>
+    </div>
+
+    <% if (recentRequests.length === 0) { %>
+      <div class="mt-6 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center">
+        <p class="text-sm text-slate-600">Заявок пока нет. Оставьте заявку на бесплатную вводную консультацию.</p>
+      </div>
+    <% } else { %>
+      <ul class="mt-4 divide-y divide-slate-100">
+        <% recentRequests.forEach((request) => { %>
+          <li class="flex flex-wrap items-center justify-between gap-3 py-3">
+            <div>
+              <a href="/client/requests/<%= request.id %>" class="font-medium text-slate-900 hover:underline">Заявка №<%= request.number %></a>
+              <p class="text-sm text-slate-500"><%= request.service?.title ?? 'Общая консультация' %> · <%= new Intl.DateTimeFormat('ru-RU', { dateStyle: 'short', timeZone: currentUser.timezone }).format(request.createdAt) %></p>
+            </div>
+            <%- include('../partials/request-status-badge', { status: request.status }) %>
+          </li>
+        <% }); %>
+      </ul>
+    <% } %>
+  </div>
+
+  <div class="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="text-lg font-semibold text-slate-900">Ближайшие консультации</h2>
+      <a href="/client/consultations" class="text-sm font-medium text-slate-700 underline hover:text-slate-900">Все консультации</a>
+    </div>
+    <% if (recentConsultations.length === 0) { %>
+      <p class="mt-4 text-sm text-slate-500">Предстоящих консультаций пока нет.</p>
+    <% } else { %>
+      <ul class="mt-4 divide-y divide-slate-100">
+        <% recentConsultations.forEach((consultation) => { %>
+          <li class="flex flex-wrap items-center justify-between gap-3 py-3">
+            <div>
+              <a href="/client/consultations/<%= consultation.id %>" class="font-medium text-slate-900 hover:underline">
+                <%= new Intl.DateTimeFormat('ru-RU', { dateStyle: 'short', timeStyle: 'short', timeZone: currentUser.timezone }).format(consultation.startAt) %>
+              </a>
+              <p class="text-sm text-slate-500">
+                <%= consultation.consultant.lastName %> <%= consultation.consultant.firstName %> · <%= consultation.serviceTitle ?? 'Общая консультация' %>
+              </p>
+            </div>
+            <span class="text-xs text-slate-500"><%= consultation.durationMinutes %> мин</span>
+          </li>
+        <% }); %>
+      </ul>
+    <% } %>
   </div>
 </section>

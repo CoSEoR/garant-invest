@@ -1,32 +1,62 @@
 import prisma from '../config/database.js';
+import {
+  countUnassignedRequests,
+  listRecentClientRequests,
+  listRecentConsultantRequests,
+  listUnassignedRequests,
+} from '../services/requestQueryService.js';
+import {
+  listRecentClientConsultations,
+  listRecentConsultantConsultations,
+} from '../services/consultationQueryService.js';
 
 export async function clientDashboard(req, res) {
-  const [requestsCount, consultationsCount] = await Promise.all([
-    prisma.request.count({ where: { clientId: req.user.id } }),
-    prisma.consultation.count({ where: { clientId: req.user.id } }),
-  ]);
+  const [requestsCount, consultationsCount, recentRequests, recentConsultations] =
+    await Promise.all([
+      prisma.request.count({ where: { clientId: req.user.id } }),
+      prisma.consultation.count({ where: { clientId: req.user.id } }),
+      listRecentClientRequests({ clientId: req.user.id, take: 5 }),
+      listRecentClientConsultations({ clientId: req.user.id, take: 5 }),
+    ]);
 
   res.render('client/dashboard', {
     title: 'Личный кабинет',
     requestsCount,
     consultationsCount,
+    recentRequests,
+    recentConsultations,
   });
 }
 
 export async function consultantDashboard(req, res) {
-  const [assignedCount, upcomingCount] = await Promise.all([
+  const [
+    assignedCount,
+    upcomingCount,
+    queueCount,
+    recentAssigned,
+    queuePreview,
+    recentConsultations,
+  ] = await Promise.all([
     prisma.request.count({
       where: { consultantId: req.user.id, status: { in: ['ASSIGNED', 'IN_PROGRESS'] } },
     }),
     prisma.consultation.count({
       where: { consultantId: req.user.id, status: 'SCHEDULED', startAt: { gte: new Date() } },
     }),
+    countUnassignedRequests(),
+    listRecentConsultantRequests({ consultantId: req.user.id, take: 5 }),
+    listUnassignedRequests({ page: 1, pageSize: 5 }),
+    listRecentConsultantConsultations({ consultantId: req.user.id, take: 5 }),
   ]);
 
   res.render('consultant/dashboard', {
     title: 'Панель консультанта',
     assignedCount,
     upcomingCount,
+    queueCount,
+    recentAssigned,
+    queuePreview: queuePreview.items,
+    recentConsultations,
   });
 }
 
