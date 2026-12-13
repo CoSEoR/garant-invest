@@ -1,6 +1,19 @@
 <footer class="border-t border-slate-200 bg-white">
-  <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-    <p>&copy; <%= currentYear %> <%= appName %>. Демонстрационная версия.</p>
-    <p>Часовой пояс по умолчанию: <%= defaultTimezone %></p>
+  <div class="mx-auto grid max-w-6xl gap-6 px-4 py-10 text-sm text-slate-500 sm:px-6 md:grid-cols-3">
+    <div>
+      <p class="font-semibold text-slate-900"><%= appName %></p>
+      <p class="mt-2">Консультирование в области коммерческой деятельности и управления.</p>
+    </div>
+    <div class="space-y-2">
+      <a class="block transition hover:text-slate-900" href="/about">О компании</a>
+      <a class="block transition hover:text-slate-900" href="/articles">Статьи</a>
+      <a class="block transition hover:text-slate-900" href="/reviews">Отзывы</a>
+      <a class="block transition hover:text-slate-900" href="/request">Оставить заявку</a>
+    </div>
+    <div class="space-y-2">
+      <a class="block transition hover:text-slate-900" href="/privacy">Политика конфиденциальности</a>
+      <a class="block transition hover:text-slate-900" href="/user-agreement">Пользовательское соглашение</a>
+      <p class="pt-2">&copy; <%= currentYear %> <%= appName %>. Демонстрационная версия.</p>
+    </div>
   </div>
 </footer>

@@ -1,0 +1,59 @@
+<%- include('../partials/admin-nav', { adminSection: 'settings' }) %>
+<section class="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
+  <div>
+    <p class="text-sm font-semibold uppercase tracking-wider text-slate-500">Система</p>
+    <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Настройки</h1>
+    <p class="mt-2 text-slate-600">Режим оплаты и версии документов, фиксируемые при согласии клиента.</p>
+  </div>
+
+  <% if (!gatewayEnabled) { %>
+    <div class="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+      Оплата принудительно отключена переменной окружения <code>PAYMENT_GATEWAY_ENABLED=false</code>.
+      Изменение режима в интерфейсе не включит оплату, пока переменная не будет изменена.
+    </div>
+  <% } %>
+
+  <form action="/admin/settings" method="post" class="mt-6 space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <fieldset>
+      <legend class="text-base font-semibold text-slate-900">Режим оплаты</legend>
+      <p class="mt-1 text-sm text-slate-600">Текущий режим: <strong><%= paymentMode %></strong></p>
+      <div class="mt-3 space-y-2">
+        <% const modes = [
+          { value: 'mock', title: 'mock', text: 'Демонстрационная оплата без внешнего шлюза.' },
+          { value: 'robokassa', title: 'robokassa', text: 'Тестовый платёжный шлюз «Робокасса».' },
+          { value: 'disabled', title: 'disabled', text: 'Оплата отключена, администратор может отметить её вручную.' }
+        ]; %>
+        <% modes.forEach((mode) => { %>
+          <label class="flex items-start gap-3 rounded-xl border border-slate-200 p-3 text-sm">
+            <input type="radio" name="paymentMode" value="<%= mode.value %>" class="mt-1" <%= paymentMode.toLowerCase() === mode.value ? 'checked' : '' %>>
+            <span>
+              <span class="font-medium text-slate-900"><%= mode.title %></span>
+              <span class="mt-0.5 block text-slate-600"><%= mode.text %></span>
+            </span>
+          </label>
+        <% }); %>
+      </div>
+    </fieldset>
+
+    <fieldset class="border-t border-slate-100 pt-5">
+      <legend class="text-base font-semibold text-slate-900">Версии документов</legend>
+      <p class="mt-1 text-sm text-slate-600">Версия сохраняется в записи согласия при отправке заявки.</p>
+      <div class="mt-3 grid gap-4 sm:grid-cols-2">
+        <label class="block">
+          <span class="mb-1.5 block text-sm font-medium text-slate-700">Политика конфиденциальности</span>
+          <input name="privacyPolicyVersion" maxlength="50" value="<%= documents.privacyPolicy %>" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200">
+        </label>
+        <label class="block">
+          <span class="mb-1.5 block text-sm font-medium text-slate-700">Пользовательское соглашение</span>
+          <input name="userAgreementVersion" maxlength="50" value="<%= documents.userAgreement %>" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200">
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="border-t border-slate-100 pt-5">
+      <button type="submit" class="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800">Сохранить настройки</button>
+    </div>
+  </form>
+</section>

@@ -1,3 +1,4 @@
+<%- include('../partials/admin-nav', { adminSection: 'users' }) %>
 <%
   const roleLabels = { CLIENT: 'Клиент', CONSULTANT: 'Консультант', ADMIN: 'Администратор' };
   const statusLabels = {
@@ -20,9 +21,6 @@
       <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Пользователи</h1>
       <p class="mt-2 text-slate-600">Всего аккаунтов: <%= total %></p>
     </div>
-    <a href="/admin" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
-      Назад в панель
-    </a>
   </div>
 
   <div class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -75,7 +73,7 @@
                       </button>
                     </form>
                   <% } else if (user.id !== currentUser.id) { %>
-                    <form action="/admin/users/<%= user.id %>/block" method="post">
+                    <form action="/admin/users/<%= user.id %>/block" method="post" data-confirm="Заблокировать пользователя? Его активные сессии будут завершены.">
                       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                       <button type="submit" class="rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-medium text-rose-800 transition hover:bg-rose-50">
                         Заблокировать

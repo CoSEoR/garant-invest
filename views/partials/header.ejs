@@ -7,7 +7,10 @@
 
     <nav class="flex flex-wrap items-center gap-5 text-sm font-medium text-slate-600" aria-label="Основная навигация">
       <a class="transition hover:text-slate-900" href="/#services">Услуги</a>
-      <a class="transition hover:text-slate-900" href="/#about">О компании</a>
+      <a class="transition hover:text-slate-900" href="/articles">Статьи</a>
+      <a class="transition hover:text-slate-900" href="/reviews">Отзывы</a>
+      <a class="transition hover:text-slate-900" href="/about">О компании</a>
+      <a class="transition hover:text-slate-900" href="/request">Заявка</a>
 
       <% if (typeof currentUser !== 'undefined' && currentUser) { %>
         <a class="transition hover:text-slate-900" href="<%= dashboardPath %>">Кабинет</a>

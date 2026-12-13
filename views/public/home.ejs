@@ -8,28 +8,27 @@
         Помогаем принимать решения, которые работают
       </h1>
       <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">
-        Демонстрационная версия сайта консалтинговой компании. Скоро здесь появятся
-        каталог услуг, статьи, отзывы и личные кабинеты клиентов и консультантов.
+        Разбираем коммерческие и управленческие задачи компании — от оценки ситуации
+        до внедрения изменений. Первая вводная консультация бесплатна.
       </p>
       <div class="mt-8 flex flex-wrap gap-3">
-        <a href="#services" class="rounded-xl bg-white px-5 py-3 text-sm font-semibold text-slate-900 transition hover:bg-slate-100">
-          Смотреть услуги
+        <a href="/request" class="rounded-xl bg-white px-5 py-3 text-sm font-semibold text-slate-900 transition hover:bg-slate-100">
+          Оставить заявку
         </a>
-        <a href="/health" class="rounded-xl border border-white/30 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10">
-          Проверить статус системы
+        <a href="#services" class="rounded-xl border border-white/30 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10">
+          Смотреть услуги
         </a>
       </div>
     </div>
 
     <div class="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur">
-      <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">Этап 0 завершён</h2>
-      <ul class="mt-4 space-y-3 text-sm text-slate-200">
-        <li class="flex gap-3"><span class="text-emerald-400">✓</span> Express + EJS + Tailwind + Vite</li>
-        <li class="flex gap-3"><span class="text-emerald-400">✓</span> PostgreSQL и Prisma-миграции</li>
-        <li class="flex gap-3"><span class="text-emerald-400">✓</span> Сессии, Helmet, CSRF, rate-limit</li>
-        <li class="flex gap-3"><span class="text-emerald-400">✓</span> Логирование pino</li>
-        <li class="flex gap-3"><span class="text-emerald-400">✓</span> Vitest + Supertest</li>
-      </ul>
+      <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">Как мы работаем</h2>
+      <ol class="mt-4 space-y-4 text-sm text-slate-200">
+        <li class="flex gap-3"><span class="font-semibold text-white">1.</span> Вы оставляете заявку и описываете вопрос.</li>
+        <li class="flex gap-3"><span class="font-semibold text-white">2.</span> Мы подбираем консультанта под задачу.</li>
+        <li class="flex gap-3"><span class="font-semibold text-white">3.</span> Проводим бесплатную вводную встречу.</li>
+        <li class="flex gap-3"><span class="font-semibold text-white">4.</span> Согласуем дальнейшую работу и стоимость.</li>
+      </ol>
     </div>
   </div>
 </section>
@@ -41,25 +40,86 @@
       <h2 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Услуги компании</h2>
     </div>
     <p class="max-w-md text-sm text-slate-500">
-      Каталог будет получать данные из базы. Сейчас показаны демонстрационные карточки.
+      Направления работы и базовая стоимость. Подробности — на странице услуги.
     </p>
   </div>
 
-  <div class="mt-8 grid gap-5 md:grid-cols-3">
-    <% const services = [
-      { title: 'Стратегия развития', text: 'Анализ рынка, целей и ресурсов для построения реалистичного плана роста.' },
-      { title: 'Оптимизация процессов', text: 'Поиск узких мест в операционной деятельности и подготовка решений.' },
-      { title: 'Управление командой', text: 'Настройка ролей, мотивации и прозрачных показателей результата.' }
-    ]; %>
-    <% services.forEach((service) => { %>
-      <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div class="mb-4 h-10 w-10 rounded-lg bg-slate-100"></div>
-        <h3 class="text-lg font-semibold text-slate-900"><%= service.title %></h3>
-        <p class="mt-2 text-sm leading-relaxed text-slate-600"><%= service.text %></p>
-      </article>
-    <% }); %>
-  </div>
+  <% if (services.length === 0) { %>
+    <div class="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500">
+      Каталог услуг пока пуст. Загляните позже или оставьте заявку — мы подскажем подходящий формат работы.
+    </div>
+  <% } else { %>
+    <div class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <% services.forEach((service) => { %>
+        <article class="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-slate-300">
+          <h3 class="text-lg font-semibold text-slate-900">
+            <a href="/services/<%= encodeURIComponent(service.slug) %>" class="hover:text-slate-700"><%= service.title %></a>
+          </h3>
+          <p class="mt-3 flex-1 text-sm leading-relaxed text-slate-600"><%= service.description %></p>
+          <div class="mt-5 flex items-center justify-between gap-4 border-t border-slate-100 pt-4">
+            <span class="text-sm text-slate-500">
+              от <span class="font-semibold text-slate-900"><%= Number(service.price).toLocaleString('ru-RU') %> ₽</span>
+            </span>
+            <a href="/services/<%= encodeURIComponent(service.slug) %>" class="text-sm font-semibold text-slate-900 hover:underline">Подробнее →</a>
+          </div>
+        </article>
+      <% }); %>
+    </div>
+  <% } %>
 </section>
+
+<% if (latestArticles.length > 0) { %>
+  <section class="border-y border-slate-200 bg-white">
+    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p class="text-sm font-semibold uppercase tracking-wider text-slate-500">Блог</p>
+          <h2 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Полезные статьи</h2>
+        </div>
+        <a href="/articles" class="text-sm font-semibold text-slate-900 hover:underline">Все статьи →</a>
+      </div>
+      <div class="mt-8 grid gap-5 md:grid-cols-3">
+        <% latestArticles.forEach((article) => { %>
+          <article class="rounded-2xl border border-slate-200 bg-slate-50 p-6">
+            <p class="text-xs font-medium uppercase tracking-wider text-slate-500">
+              <%= article.publishedAt ? new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long' }).format(article.publishedAt) : '' %>
+            </p>
+            <h3 class="mt-3 text-lg font-semibold text-slate-900">
+              <a href="/articles/<%= encodeURIComponent(article.slug) %>" class="hover:text-slate-700"><%= article.title %></a>
+            </h3>
+            <% if (article.excerpt) { %>
+              <p class="mt-2 text-sm leading-relaxed text-slate-600"><%= article.excerpt %></p>
+            <% } %>
+          </article>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+<% } %>
+
+<% if (reviews.length > 0) { %>
+  <section class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <p class="text-sm font-semibold uppercase tracking-wider text-slate-500">Отзывы</p>
+        <h2 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Что говорят клиенты</h2>
+      </div>
+      <a href="/reviews" class="text-sm font-semibold text-slate-900 hover:underline">Все отзывы →</a>
+    </div>
+    <div class="mt-8 grid gap-5 md:grid-cols-3">
+      <% reviews.forEach((review) => { %>
+        <figure class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <p class="text-amber-500" aria-label="Оценка <%= review.rating %> из 5"><%= '★'.repeat(review.rating) %><span class="text-slate-300"><%= '★'.repeat(5 - review.rating) %></span></p>
+          <blockquote class="mt-3 text-sm leading-relaxed text-slate-700"><%= review.comment %></blockquote>
+          <figcaption class="mt-4 text-sm text-slate-500">
+            <span class="font-medium text-slate-900"><%= review.clientName %></span>
+            <% if (review.serviceTitle) { %> · <%= review.serviceTitle %><% } %>
+          </figcaption>
+        </figure>
+      <% }); %>
+    </div>
+  </section>
+<% } %>
 
 <section id="about" class="border-y border-slate-200 bg-white">
   <div class="mx-auto grid max-w-6xl gap-8 px-4 py-16 sm:px-6 lg:grid-cols-2">
@@ -73,9 +133,11 @@
         задачах: от оценки ситуации до внедрения изменений.
       </p>
       <p>
-        Это заглушка главной страницы. Публичная часть сайта и CMS будут реализованы
-        на следующем этапе согласно плану разработки.
+        Работаем прозрачно: фиксируем цель, формат и результат каждой встречи.
       </p>
+      <a href="/about" class="inline-flex rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-50">
+        Подробнее о компании
+      </a>
     </div>
   </div>
 </section>

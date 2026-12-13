@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= typeof title !== 'undefined' ? `${title} — ${appName}` : appName %></title>
-  <meta name="description" content="Консультационные услуги в области коммерческой деятельности и управления.">
+  <meta name="description" content="<%= typeof pageDescription !== 'undefined' && pageDescription ? pageDescription : 'Консультационные услуги в области коммерческой деятельности и управления.' %>">
   <meta name="csrf-token" content="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
   <link rel="stylesheet" href="/assets/main.css">
   <script type="module" src="/assets/main.js"></script>

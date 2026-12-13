@@ -113,6 +113,10 @@ export async function cleanupTestData() {
   if (serviceIds.length > 0) {
     await prisma.service.deleteMany({ where: { id: { in: serviceIds } } });
   }
+
+  await prisma.article.deleteMany({
+    where: { slug: { startsWith: 'test-article-' } },
+  });
 }
 
 export { prisma };

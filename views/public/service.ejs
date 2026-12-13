@@ -1,0 +1,36 @@
+<article class="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+  <nav class="text-sm text-slate-500" aria-label="Хлебные крошки">
+    <a href="/" class="hover:text-slate-900">Главная</a>
+    <span class="mx-2">/</span>
+    <a href="/#services" class="hover:text-slate-900">Услуги</a>
+    <span class="mx-2">/</span>
+    <span><%= service.title %></span>
+  </nav>
+
+  <header class="mt-6">
+    <p class="text-sm font-semibold uppercase tracking-wider text-slate-500">Услуга</p>
+    <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl"><%= service.title %></h1>
+    <p class="mt-4 text-lg text-slate-600">
+      Базовая стоимость:
+      <span class="font-semibold text-slate-900"><%= Number(service.price).toLocaleString('ru-RU') %> ₽</span>
+    </p>
+  </header>
+
+  <div class="mt-8 rounded-2xl border border-slate-200 bg-white p-6 text-slate-700 shadow-sm sm:p-8">
+    <p class="whitespace-pre-line leading-relaxed"><%= service.description %></p>
+  </div>
+
+  <div class="mt-8 flex flex-wrap gap-3">
+    <a href="/request?service=<%= encodeURIComponent(service.slug) %>" class="rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800">
+      Оставить заявку на эту услугу
+    </a>
+    <a href="/#services" class="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+      Все услуги
+    </a>
+  </div>
+
+  <p class="mt-8 text-sm text-slate-500">
+    Первая вводная консультация по любой услуге — бесплатная. Стоимость дальнейшей работы
+    согласуется индивидуально и фиксируется в консультации.
+  </p>
+</article>

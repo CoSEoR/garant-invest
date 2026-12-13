@@ -15,8 +15,8 @@ export const NOTIFICATION_EVENTS = Object.freeze({
   REQUEST_CREATED: {
     recipients: ['CLIENT'],
     template: 'request-created',
-    stage: 4,
-    ready: false,
+    stage: 3,
+    ready: true,
     description: 'Новая заявка оформлена (для нового клиента — со ссылкой активации)',
     subject: (payload) =>
       payload.requestNumber
@@ -26,8 +26,8 @@ export const NOTIFICATION_EVENTS = Object.freeze({
   REQUEST_ASSIGNED: {
     recipients: ['CONSULTANT'],
     template: 'request-assigned',
-    stage: 4,
-    ready: false,
+    stage: 3,
+    ready: true,
     description: 'Новая заявка назначена консультанту',
     subject: (payload) =>
       payload.requestNumber

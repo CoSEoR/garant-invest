@@ -37,4 +37,11 @@ export const authRateLimiter = buildLimiter({
   message: 'Слишком много попыток. Попробуйте позже.',
 });
 
+/** Публичная форма заявки. */
+export const requestRateLimiter = buildLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  message: 'Слишком много заявок с этого адреса. Попробуйте позже.',
+});
+
 export default globalRateLimiter;

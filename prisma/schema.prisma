@@ -222,14 +222,14 @@ model AssignmentHistory {
   requestId        String   @map("request_id") @db.Uuid
   fromConsultantId String?  @map("from_consultant_id") @db.Uuid
   toConsultantId   String?  @map("to_consultant_id") @db.Uuid
-  changedById      String   @map("changed_by_id") @db.Uuid
+  changedById      String?  @map("changed_by_id") @db.Uuid
   note             String?  @db.Text
   createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   request        Request @relation(fields: [requestId], references: [id], onDelete: Cascade)
   fromConsultant User?   @relation("AssignmentFrom", fields: [fromConsultantId], references: [id], onDelete: SetNull)
   toConsultant   User?   @relation("AssignmentTo", fields: [toConsultantId], references: [id], onDelete: SetNull)
-  changedBy      User    @relation("AssignmentChanger", fields: [changedById], references: [id])
+  changedBy      User?   @relation("AssignmentChanger", fields: [changedById], references: [id])
 
   @@index([requestId, createdAt])
   @@map("assignment_history")

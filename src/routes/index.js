@@ -1,15 +1,14 @@
 import { Router } from 'express';
-import { home, health } from '../controllers/publicController.js';
 import authRoutes from './auth.js';
 import accountRoutes from './account.js';
 import clientRoutes from './client.js';
 import consultantRoutes from './consultant.js';
 import adminRoutes from './admin.js';
+import publicRoutes from './public.js';
 
 const router = Router();
 
-router.get('/', home);
-router.get('/health', health);
+router.use(publicRoutes);
 
 router.use('/auth', authRoutes);
 router.use('/account', accountRoutes);

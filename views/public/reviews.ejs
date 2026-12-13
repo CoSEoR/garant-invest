@@ -1,0 +1,50 @@
+<section class="mx-auto max-w-5xl px-4 py-12 sm:px-6">
+  <header>
+    <p class="text-sm font-semibold uppercase tracking-wider text-slate-500">Мнения клиентов</p>
+    <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">Отзывы</h1>
+    <p class="mt-3 max-w-2xl text-slate-600">
+      Публикуются только отзывы, прошедшие модерацию. Контактные данные клиентов не раскрываются.
+    </p>
+  </header>
+
+  <% if (reviews.length === 0) { %>
+    <div class="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500">
+      Одобренных отзывов пока нет.
+    </div>
+  <% } else { %>
+    <div class="mt-8 grid gap-5 md:grid-cols-2">
+      <% reviews.forEach((review) => { %>
+        <figure class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div class="flex items-start justify-between gap-4">
+            <p class="text-amber-500" aria-label="Оценка <%= review.rating %> из 5">
+              <%= '★'.repeat(review.rating) %><span class="text-slate-300"><%= '★'.repeat(5 - review.rating) %></span>
+            </p>
+            <p class="text-xs text-slate-500">
+              <%= (review.publishedAt || review.createdAt) ? new Intl.DateTimeFormat('ru-RU', { dateStyle: 'medium' }).format(review.publishedAt || review.createdAt) : '' %>
+            </p>
+          </div>
+          <blockquote class="mt-4 whitespace-pre-line text-sm leading-relaxed text-slate-700"><%= review.comment %></blockquote>
+          <figcaption class="mt-5 border-t border-slate-100 pt-4 text-sm">
+            <p class="font-semibold text-slate-900"><%= review.clientName %></p>
+            <p class="mt-1 text-slate-500">
+              <% if (review.serviceTitle) { %><%= review.serviceTitle %><% } else { %>Общая консультация<% } %>
+              <% if (review.consultantName) { %> · <%= review.consultantName %><% } %>
+            </p>
+          </figcaption>
+        </figure>
+      <% }); %>
+    </div>
+  <% } %>
+
+  <% if (pagination.totalPages > 1) { %>
+    <nav class="mt-8 flex items-center justify-center gap-3 text-sm" aria-label="Пагинация отзывов">
+      <% if (pagination.hasPrevious) { %>
+        <a href="/reviews?page=<%= pagination.page - 1 %>" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-700 hover:bg-slate-50">Назад</a>
+      <% } %>
+      <span class="text-slate-500">Страница <%= pagination.page %> из <%= pagination.totalPages %></span>
+      <% if (pagination.hasNext) { %>
+        <a href="/reviews?page=<%= pagination.page + 1 %>" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-700 hover:bg-slate-50">Вперёд</a>
+      <% } %>
+    </nav>
+  <% } %>
+</section>
