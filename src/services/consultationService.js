@@ -3,6 +3,7 @@ import config from '../config/env.js';
 import {
   consultationFormatLabel,
   formatPrice,
+  isRefundEligible,
   parseZonedDateTime,
 } from '../utils/consultation.js';
 import { sanitizeTimezone } from '../utils/timezone.js';
@@ -488,6 +489,68 @@ function statusChangeData(status, actor, reason) {
   return { status };
 }
 
+/**
+ * Имитация возврата оплаты: в демо-режиме реальные средства не переводятся,
+ * меняется только статус. Вызывается внутри транзакции отмены консультации.
+ */
+async function refundPaidConsultation(tx, consultation, { actorId, ipAddress = null, reason = null }) {
+  if (consultation.paymentStatus !== 'PAID') {
+    return null;
+  }
+
+  const refundedAt = new Date();
+
+  const updated = await tx.consultation.updateMany({
+    where: { id: consultation.id, paymentStatus: 'PAID' },
+    data: { paymentStatus: 'REFUNDED' },
+  });
+  if (updated.count !== 1) {
+    return null;
+  }
+
+  await tx.payment.updateMany({
+    where: { consultationId: consultation.id, status: 'PAID' },
+    data: { status: 'REFUNDED', refundedAt },
+  });
+
+  await recordAudit(
+    {
+      actorId,
+      action: 'payment.refunded',
+      entityType: 'Consultation',
+      entityId: consultation.id,
+      metadata: {
+        consultationId: consultation.id,
+        amount: formatPrice(consultation.price),
+        reason: reason || null,
+        mode: 'simulated',
+      },
+      ipAddress,
+    },
+    tx,
+  );
+
+  return { refundedAt, amount: consultation.price };
+}
+
+async function enqueueRefundNotification(tx, consultation, refund) {
+  if (!refund) {
+    return;
+  }
+
+  await enqueueNotification(tx, {
+    event: 'PAYMENT_REFUNDED',
+    recipient: consultation.client,
+    payload: {
+      consultationNumber: consultation.request?.number ?? null,
+      amount: formatPrice(refund.amount),
+      refundedAt: refund.refundedAt.toISOString(),
+      link: clientConsultationLink(consultation.id),
+    },
+    idempotencyKey: makeIdempotencyKey('payment-refunded', consultation.id),
+  });
+}
+
 async function changeStatus({
   consultationId,
   actor,
@@ -519,6 +582,15 @@ async function changeStatus({
       return { ok: false, code: 'stale' };
     }
 
+    let refund = null;
+    if (status === 'CANCELLED_BY_CONSULTANT') {
+      refund = await refundPaidConsultation(tx, consultation, {
+        actorId: actor.id,
+        ipAddress,
+        reason,
+      });
+    }
+
     const result = await tx.consultation.findUnique({
       where: { id: consultationId },
       include: { consultant: true },
@@ -530,7 +602,13 @@ async function changeStatus({
         action: 'consultation.status_changed',
         entityType: 'Consultation',
         entityId: consultationId,
-        metadata: { from: consultation.status, to: status, reason: reason || null },
+        metadata: {
+          from: consultation.status,
+          to: status,
+          reason: reason || null,
+          initiator: 'CONSULTANT',
+          refunded: Boolean(refund),
+        },
         ipAddress,
       },
       tx,
@@ -564,7 +642,7 @@ async function changeStatus({
         payload: consultationEmailPayload(result, consultation.client.timezone, {
           cancelledByLabel: 'Консультант',
           cancellationReason: reason,
-          refunded: false,
+          refunded: Boolean(refund),
           link: clientConsultationLink(consultationId),
         }),
         idempotencyKey: makeIdempotencyKey('consultation-cancelled', `${consultationId}:client`),
@@ -576,14 +654,16 @@ async function changeStatus({
         payload: consultationEmailPayload(result, consultation.consultant.timezone, {
           cancelledByLabel: 'Консультант',
           cancellationReason: reason,
-          refunded: false,
+          refunded: Boolean(refund),
           link: consultantConsultationLink(consultationId),
         }),
         idempotencyKey: makeIdempotencyKey('consultation-cancelled', `${consultationId}:consultant`),
       });
+
+      await enqueueRefundNotification(tx, consultation, refund);
     }
 
-    return { ok: true, consultation: result };
+    return { ok: true, consultation: result, refunded: Boolean(refund) };
   });
 }
 
@@ -623,6 +703,121 @@ export async function markConsultationNoShow({
     status: 'NO_SHOW',
     reason,
     ipAddress,
+  });
+}
+
+/**
+ * Отмена консультации клиентом.
+ *
+ * Правила §2.5 и §5.3:
+ * - отменить можно только свою запланированную консультацию до её начала;
+ * - инициатор, время и причина отмены сохраняются;
+ * - если оплата была произведена и до начала больше 24 часов, оплата
+ *   переводится в статус «Возвращена» (в демо-режиме — имитация);
+ * - при отмене за 24 часа и менее возврат не выполняется.
+ */
+export async function cancelConsultationByClient({
+  consultationId,
+  clientId,
+  reason = '',
+  ipAddress = null,
+}) {
+  return prisma.$transaction(async (tx) => {
+    const consultation = await tx.consultation.findUnique({
+      where: { id: consultationId },
+      include: {
+        client: true,
+        consultant: true,
+        request: true,
+      },
+    });
+
+    if (!consultation || consultation.clientId !== clientId) {
+      return { ok: false, code: 'not_found' };
+    }
+    if (consultation.status !== 'SCHEDULED') {
+      return { ok: false, code: 'invalid_status' };
+    }
+
+    const now = new Date();
+    if (consultation.startAt.getTime() <= now.getTime()) {
+      return { ok: false, code: 'already_started' };
+    }
+
+    const normalizedReason = typeof reason === 'string' && reason.trim() ? reason.trim() : null;
+    const shouldRefund = isRefundEligible(consultation, now);
+
+    const updated = await tx.consultation.updateMany({
+      where: { id: consultationId, status: 'SCHEDULED' },
+      data: {
+        status: 'CANCELLED_BY_CLIENT',
+        cancelledAt: now,
+        cancelledById: clientId,
+        cancellationReason: normalizedReason,
+      },
+    });
+    if (updated.count !== 1) {
+      return { ok: false, code: 'stale' };
+    }
+
+    const refund = shouldRefund
+      ? await refundPaidConsultation(tx, consultation, {
+          actorId: clientId,
+          ipAddress,
+          reason: normalizedReason,
+        })
+      : null;
+
+    const result = await tx.consultation.findUnique({
+      where: { id: consultationId },
+      include: { consultant: true },
+    });
+
+    await recordAudit(
+      {
+        actorId: clientId,
+        action: 'consultation.status_changed',
+        entityType: 'Consultation',
+        entityId: consultationId,
+        metadata: {
+          from: consultation.status,
+          to: 'CANCELLED_BY_CLIENT',
+          reason: normalizedReason,
+          initiator: 'CLIENT',
+          refunded: Boolean(refund),
+        },
+        ipAddress,
+      },
+      tx,
+    );
+
+    await enqueueNotification(tx, {
+      event: 'CONSULTATION_CANCELLED',
+      recipient: consultation.client,
+      payload: consultationEmailPayload(result, consultation.client.timezone, {
+        cancelledByLabel: 'Клиент',
+        cancellationReason: normalizedReason,
+        refunded: Boolean(refund),
+        link: clientConsultationLink(consultationId),
+      }),
+      idempotencyKey: makeIdempotencyKey('consultation-cancelled', `${consultationId}:client`),
+    });
+
+    await enqueueNotification(tx, {
+      event: 'CONSULTATION_CANCELLED',
+      recipient: consultation.consultant,
+      payload: consultationEmailPayload(result, consultation.consultant.timezone, {
+        cancelledByLabel: 'Клиент',
+        cancellationReason: normalizedReason,
+        refunded: Boolean(refund),
+        link: consultantConsultationLink(consultationId),
+      }),
+      idempotencyKey: makeIdempotencyKey('consultation-cancelled', `${consultationId}:consultant`),
+    });
+
+    await enqueueRefundNotification(tx, consultation, refund);
+
+    return { ok: true, consultation: result, refunded: Boolean(refund) };
   });
 }
 
@@ -791,6 +986,7 @@ export default {
   createFollowUpConsultation,
   completeConsultation,
   cancelConsultation,
+  cancelConsultationByClient,
   markConsultationNoShow,
   setConsultantAvailability,
   addConsultationNote,

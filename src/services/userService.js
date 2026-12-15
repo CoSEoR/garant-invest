@@ -82,16 +82,27 @@ export async function updateProfile(userId, data) {
     }
   }
 
-  const updated = await prisma.user.update({
-    where: { id: userId },
-    data: {
-      lastName: data.lastName,
-      firstName: data.firstName,
-      middleName: data.middleName || null,
-      phone: normalizedPhone,
-      timezone: data.timezone,
-    },
-  });
+  const updated = await prisma.user
+    .update({
+      where: { id: userId },
+      data: {
+        lastName: data.lastName,
+        firstName: data.firstName,
+        middleName: data.middleName || null,
+        phone: normalizedPhone,
+        timezone: data.timezone,
+      },
+    })
+    .catch((error) => {
+      if (error?.code === 'P2002') {
+        return null;
+      }
+      throw error;
+    });
+
+  if (!updated) {
+    return { ok: false, code: 'phone_taken' };
+  }
 
   await recordAudit({
     actorId: userId,

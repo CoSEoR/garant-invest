@@ -176,10 +176,64 @@ export async function getClientConsultation({ consultationId, clientId }) {
       consultant: consultantSummary,
       place: true,
       service: true,
+      cancelledBy: {
+        select: {
+          id: true,
+          role: true,
+          firstName: true,
+          lastName: true,
+          middleName: true,
+        },
+      },
+      payment: {
+        select: {
+          id: true,
+          status: true,
+          amount: true,
+          currency: true,
+          paidAt: true,
+          refundedAt: true,
+          mode: true,
+        },
+      },
       request: {
         select: { id: true, number: true, status: true, description: true },
       },
     },
+  });
+}
+
+/**
+ * Платежи клиента для раздела «Оплаты» в личном кабинете. Показываются
+ * консультации, по которым оплата требуется, ожидается, произведена или
+ * возвращена.
+ */
+export async function listClientPaymentConsultations({ clientId, take = 10 }) {
+  return prisma.consultation.findMany({
+    where: {
+      clientId,
+      paymentStatus: { not: 'NOT_REQUIRED' },
+    },
+    select: {
+      id: true,
+      type: true,
+      status: true,
+      paymentStatus: true,
+      serviceTitle: true,
+      price: true,
+      currency: true,
+      startAt: true,
+      payment: {
+        select: {
+          status: true,
+          amount: true,
+          paidAt: true,
+          refundedAt: true,
+        },
+      },
+    },
+    orderBy: { startAt: 'desc' },
+    take,
   });
 }
 
@@ -240,6 +294,7 @@ export default {
   listRequestConsultations,
   getConsultantConsultation,
   getClientConsultation,
+  listClientPaymentConsultations,
   listActivePlaces,
   listAdminConsultations,
   getAdminConsultation,

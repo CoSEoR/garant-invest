@@ -90,6 +90,16 @@ export const consultationReasonSchema = z.object({
     .max(2000, 'Причина слишком длинная'),
 });
 
+/** Клиент может отменить консультацию без причины; поле необязательное. */
+export const clientCancellationSchema = z.object({
+  reason: z
+    .string()
+    .trim()
+    .max(2000, 'Причина слишком длинная')
+    .optional()
+    .default(''),
+});
+
 export const consultationNoteSchema = z.object({
   body: z
     .string({ error: 'Добавьте текст заметки' })
@@ -102,5 +112,6 @@ export default {
   introductoryConsultationSchema,
   followUpConsultationSchema,
   consultationReasonSchema,
+  clientCancellationSchema,
   consultationNoteSchema,
 };

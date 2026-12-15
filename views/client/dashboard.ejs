@@ -28,7 +28,32 @@
     </div>
   </div>
 
-  <div class="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+  <div class="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="text-lg font-semibold text-slate-900">Мои данные</h2>
+      <a href="/account/profile" class="text-sm font-medium text-slate-700 underline hover:text-slate-900">Изменить профиль</a>
+    </div>
+    <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+      <div>
+        <dt class="text-slate-500">ФИО</dt>
+        <dd class="mt-1 font-medium text-slate-900"><%= currentUser.lastName %> <%= currentUser.firstName %> <%= currentUser.middleName ?? '' %></dd>
+      </div>
+      <div>
+        <dt class="text-slate-500">Email</dt>
+        <dd class="mt-1 break-all font-medium text-slate-900"><%= currentUser.email %></dd>
+      </div>
+      <div>
+        <dt class="text-slate-500">Телефон</dt>
+        <dd class="mt-1 font-medium text-slate-900"><%= currentUser.phone ?? 'Не указан' %></dd>
+      </div>
+      <div>
+        <dt class="text-slate-500">Часовой пояс</dt>
+        <dd class="mt-1 font-medium text-slate-900"><%= currentUser.timezone %></dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <h2 class="text-lg font-semibold text-slate-900">Последние заявки</h2>
       <div class="flex flex-wrap gap-3">
@@ -79,6 +104,56 @@
           </li>
         <% }); %>
       </ul>
+    <% } %>
+  </div>
+
+  <div class="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <%
+      const paymentLabels = {
+        NOT_REQUIRED: 'Не требуется',
+        PENDING: 'Ожидает оплаты',
+        PAID: 'Оплачена',
+        REFUNDED: 'Возвращена',
+      };
+      const consultationTypeLabels = { INTRODUCTORY: 'Вводная', FOLLOW_UP: 'Повторная' };
+    %>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-lg font-semibold text-slate-900">Оплаты</h2>
+        <p class="mt-1 text-sm text-slate-500">Статусы оплат по вашим платным консультациям.</p>
+      </div>
+      <a href="/client/consultations?view=all" class="text-sm font-medium text-slate-700 underline hover:text-slate-900">Все консультации</a>
+    </div>
+    <% if (paymentConsultations.length === 0) { %>
+      <p class="mt-4 text-sm text-slate-500">Платных консультаций и оплат пока нет.</p>
+    <% } else { %>
+      <div class="mt-4 overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-sm">
+          <thead class="text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <tr>
+              <th class="px-0 py-2 pr-4">Консультация</th>
+              <th class="px-0 py-2 pr-4">Сумма</th>
+              <th class="px-0 py-2 pr-4">Статус оплаты</th>
+              <th class="px-0 py-2 text-right">Действия</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <% paymentConsultations.forEach((consultation) => { %>
+              <tr>
+                <td class="py-3 pr-4">
+                  <p class="font-medium text-slate-900"><%= consultationTypeLabels[consultation.type] ?? consultation.type %> · <%= consultation.serviceTitle ?? 'Общая консультация' %></p>
+                  <p class="text-xs text-slate-500"><%= new Intl.DateTimeFormat('ru-RU', { dateStyle: 'short', timeStyle: 'short', timeZone: currentUser.timezone }).format(consultation.startAt) %></p>
+                </td>
+                <td class="py-3 pr-4 text-slate-700"><%= Number(consultation.price).toFixed(2) %> <%= consultation.currency === 'RUB' ? '₽' : consultation.currency %></td>
+                <td class="py-3 pr-4 text-slate-700"><%= paymentLabels[consultation.paymentStatus] ?? consultation.paymentStatus %></td>
+                <td class="py-3 text-right">
+                  <a href="/client/consultations/<%= consultation.id %>" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50">Открыть</a>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
     <% } %>
   </div>
 </section>

@@ -6,18 +6,25 @@ import {
   listUnassignedRequests,
 } from '../services/requestQueryService.js';
 import {
+  listClientPaymentConsultations,
   listRecentClientConsultations,
   listRecentConsultantConsultations,
 } from '../services/consultationQueryService.js';
 
 export async function clientDashboard(req, res) {
-  const [requestsCount, consultationsCount, recentRequests, recentConsultations] =
-    await Promise.all([
-      prisma.request.count({ where: { clientId: req.user.id } }),
-      prisma.consultation.count({ where: { clientId: req.user.id } }),
-      listRecentClientRequests({ clientId: req.user.id, take: 5 }),
-      listRecentClientConsultations({ clientId: req.user.id, take: 5 }),
-    ]);
+  const [
+    requestsCount,
+    consultationsCount,
+    recentRequests,
+    recentConsultations,
+    paymentConsultations,
+  ] = await Promise.all([
+    prisma.request.count({ where: { clientId: req.user.id } }),
+    prisma.consultation.count({ where: { clientId: req.user.id } }),
+    listRecentClientRequests({ clientId: req.user.id, take: 5 }),
+    listRecentClientConsultations({ clientId: req.user.id, take: 5 }),
+    listClientPaymentConsultations({ clientId: req.user.id, take: 5 }),
+  ]);
 
   res.render('client/dashboard', {
     title: 'Личный кабинет',
@@ -25,6 +32,7 @@ export async function clientDashboard(req, res) {
     consultationsCount,
     recentRequests,
     recentConsultations,
+    paymentConsultations,
   });
 }
 

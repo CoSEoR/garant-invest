@@ -42,6 +42,34 @@ export const CONSULTATION_VIEWS = Object.freeze({
   all: 'Все',
 });
 
+/** Окно, в течение которого отмена клиента не даёт возврата оплаты. */
+export const REFUND_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Клиент может отменить только собственную запланированную консультацию
+ * до её начала.
+ */
+export function canCancelConsultation(consultation, now = new Date()) {
+  if (!consultation) {
+    return false;
+  }
+  return (
+    consultation.status === 'SCHEDULED' &&
+    new Date(consultation.startAt).getTime() > now.getTime()
+  );
+}
+
+/**
+ * Возврат при отмене клиентом выполняется только для оплаченной консультации
+ * и только если до начала осталось более 24 часов.
+ */
+export function isRefundEligible(consultation, now = new Date()) {
+  if (!consultation || consultation.paymentStatus !== 'PAID') {
+    return false;
+  }
+  return new Date(consultation.startAt).getTime() - now.getTime() > REFUND_WINDOW_MS;
+}
+
 export function consultationStatusLabel(status) {
   return CONSULTATION_STATUS_LABELS[status] ?? status;
 }
@@ -101,6 +129,9 @@ export default {
   CONSULTATION_FORMAT_LABELS,
   PAYMENT_STATUS_LABELS,
   CONSULTATION_VIEWS,
+  REFUND_WINDOW_MS,
+  canCancelConsultation,
+  isRefundEligible,
   consultationStatusLabel,
   consultationTypeLabel,
   consultationFormatLabel,

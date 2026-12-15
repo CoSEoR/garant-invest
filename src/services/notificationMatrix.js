@@ -114,7 +114,7 @@ export const NOTIFICATION_EVENTS = Object.freeze({
     recipients: ['CLIENT'],
     template: 'payment-refunded',
     stage: 7,
-    ready: false,
+    ready: true,
     description: 'Оплата возвращена',
     subject: () => 'Возврат оплаты консультации',
   },

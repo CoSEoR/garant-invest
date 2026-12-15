@@ -6,8 +6,10 @@ import {
   followUpConsultationSchema,
   introductoryConsultationSchema,
   consultationReasonSchema,
+  clientCancellationSchema,
   consultationNoteSchema,
 } from '../validators/consultation.js';
+import { canCancelConsultation, isRefundEligible } from '../utils/consultation.js';
 import { setFlash } from '../middleware/flash.js';
 import { getConsultantRequest } from '../services/requestQueryService.js';
 import {
@@ -22,6 +24,7 @@ import {
 import {
   addConsultationNote,
   cancelConsultation,
+  cancelConsultationByClient,
   completeConsultation,
   createFollowUpConsultation,
   createIntroductoryConsultation,
@@ -488,7 +491,8 @@ export async function adminConsultationDetail(req, res) {
   });
 }
 
-export async function clientConsultationDetail(req, res) {  if (!isUuid(req.params.id)) {
+export async function clientConsultationDetail(req, res) {
+  if (!isUuid(req.params.id)) {
     return renderNotFound(res);
   }
 
@@ -501,10 +505,57 @@ export async function clientConsultationDetail(req, res) {  if (!isUuid(req.para
     return renderNotFound(res);
   }
 
+  const now = new Date();
+
   return res.render('client/consultation-detail', {
     title: 'Консультация',
     consultation,
+    canCancel: canCancelConsultation(consultation, now),
+    refundOnCancel: isRefundEligible(consultation, now),
   });
+}
+
+const CLIENT_CANCEL_ERRORS = {
+  not_found: 'Консультация не найдена.',
+  invalid_status: 'Завершённую, отменённую или несостоявшуюся консультацию нельзя отменить.',
+  already_started: 'Консультация уже началась — отменить её нельзя.',
+  stale: 'Статус консультации уже изменился. Обновите страницу.',
+};
+
+export async function clientCancelConsultationAction(req, res) {
+  if (!isUuid(req.params.id)) {
+    return renderNotFound(res);
+  }
+
+  const parsed = clientCancellationSchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    setFlash(req, 'error', formatZodError(parsed.error));
+    return res.redirect(`/client/consultations/${req.params.id}`);
+  }
+
+  const result = await cancelConsultationByClient({
+    consultationId: req.params.id,
+    clientId: req.user.id,
+    reason: parsed.data.reason,
+    ipAddress: clientIp(req),
+  });
+
+  if (!result.ok) {
+    if (result.code === 'not_found') {
+      return renderNotFound(res);
+    }
+    setFlash(req, 'error', CLIENT_CANCEL_ERRORS[result.code] ?? 'Не удалось отменить консультацию.');
+    return res.redirect(`/client/consultations/${req.params.id}`);
+  }
+
+  setFlash(
+    req,
+    'success',
+    result.refunded
+      ? 'Консультация отменена. Оплата переведена в статус «Возвращена». Консультант получил уведомление.'
+      : 'Консультация отменена. Консультант получил уведомление.',
+  );
+  return res.redirect(`/client/consultations/${req.params.id}`);
 }
 
 export default {
@@ -524,4 +575,5 @@ export default {
   adminConsultationDetail,
   clientConsultations,
   clientConsultationDetail,
+  clientCancelConsultationAction,
 };

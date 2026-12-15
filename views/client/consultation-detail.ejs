@@ -7,11 +7,28 @@
     PAID: 'Оплачена',
     REFUNDED: 'Возвращена',
   };
+  const roleLabels = { CLIENT: 'Клиент', CONSULTANT: 'Консультант', ADMIN: 'Администратор' };
+  const contactLabelByFormat = {
+    ONLINE: 'Ссылка на онлайн-комнату',
+    PHONE: 'Телефон для связи',
+    IN_PERSON: 'Адрес встречи',
+  };
+  const isCancelled = ['CANCELLED_BY_CLIENT', 'CANCELLED_BY_CONSULTANT'].includes(consultation.status);
+  const cancelledByStatusLabel = consultation.status === 'CANCELLED_BY_CLIENT'
+    ? 'Клиент'
+    : consultation.status === 'CANCELLED_BY_CONSULTANT'
+      ? 'Консультант'
+      : null;
+  const cancellationInitiator = consultation.cancelledBy
+    ? `${roleLabels[consultation.cancelledBy.role] ?? consultation.cancelledBy.role}: ${consultation.cancelledBy.lastName} ${consultation.cancelledBy.firstName}`
+    : cancelledByStatusLabel;
+  const hasStarted = new Date(consultation.startAt).getTime() <= Date.now();
+  const payment = consultation.payment;
 %>
 <section class="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div class="flex flex-wrap gap-4 text-sm font-medium text-slate-600">
-      <a href="/client/consultations" class="transition hover:text-slate-900">← Консультации</a>
+      <a href="/client/consultations?view=<%= isCancelled ? 'cancelled' : (consultation.status === 'COMPLETED' ? 'completed' : (consultation.status === 'NO_SHOW' ? 'no_show' : 'upcoming')) %>" class="transition hover:text-slate-900">← Консультации</a>
       <a href="/client/requests/<%= consultation.request.id %>" class="transition hover:text-slate-900">Заявка №<%= consultation.request.number %></a>
     </div>
     <%- include('../partials/consultation-status-badge', { status: consultation.status }) %>
@@ -22,56 +39,151 @@
     <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">
       <%= new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long', timeStyle: 'short', timeZone: currentUser.timezone }).format(consultation.startAt) %>
     </h1>
-    <p class="mt-1 text-sm text-slate-500">Продолжительность: <%= consultation.durationMinutes %> минут · Часовой пояс: <%= currentUser.timezone %></p>
+    <p class="mt-1 text-sm text-slate-500">Часовой пояс: <%= currentUser.timezone %></p>
 
-    <dl class="mt-6 grid gap-4 sm:grid-cols-2">
+    <dl class="mt-6 grid gap-5 sm:grid-cols-2">
       <div>
-        <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Консультант</dt>
+        <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Дата и время</dt>
         <dd class="mt-1 text-slate-900">
-          <%= consultation.consultant.lastName %> <%= consultation.consultant.firstName %> <%= consultation.consultant.middleName ?? '' %>
-          <span class="block text-sm text-slate-500"><%= consultation.consultant.email %></span>
+          <%= new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long', timeStyle: 'short', timeZone: currentUser.timezone }).format(consultation.startAt) %>
+          <span class="block text-sm text-slate-500">окончание в <%= new Intl.DateTimeFormat('ru-RU', { timeStyle: 'short', timeZone: currentUser.timezone }).format(consultation.endAt) %></span>
         </dd>
+      </div>
+      <div>
+        <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Продолжительность</dt>
+        <dd class="mt-1 text-slate-900"><%= consultation.durationMinutes %> минут</dd>
       </div>
       <div>
         <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Услуга</dt>
         <dd class="mt-1 text-slate-900"><%= consultation.serviceTitle ?? 'Общая консультация' %></dd>
       </div>
       <div>
-        <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Формат и место</dt>
+        <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Консультант</dt>
         <dd class="mt-1 text-slate-900">
-          <%= formatLabels[consultation.format] ?? consultation.format %>
-          <span class="block text-sm text-slate-500"><%= consultation.placeName ?? '' %></span>
+          <%= consultation.consultant.lastName %> <%= consultation.consultant.firstName %> <%= consultation.consultant.middleName ?? '' %>
+          <span class="block text-sm text-slate-500"><%= consultation.consultant.email %></span>
+          <% if (consultation.consultant.phone) { %>
+            <span class="block text-sm text-slate-500"><%= consultation.consultant.phone %></span>
+          <% } %>
         </dd>
       </div>
       <div>
-        <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Стоимость и оплата</dt>
+        <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Стоимость</dt>
         <dd class="mt-1 text-slate-900">
-          <%= Number(consultation.price) > 0 ? `${Number(consultation.price).toFixed(2)} ₽` : 'Бесплатно' %>
-          <span class="block text-sm text-slate-500"><%= paymentLabels[consultation.paymentStatus] ?? consultation.paymentStatus %></span>
+          <%= Number(consultation.price) > 0 ? `${Number(consultation.price).toFixed(2)} ${consultation.currency === 'RUB' ? '₽' : consultation.currency}` : 'Бесплатно' %>
+        </dd>
+      </div>
+      <div>
+        <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Формат</dt>
+        <dd class="mt-1 text-slate-900"><%= formatLabels[consultation.format] ?? consultation.format %></dd>
+      </div>
+      <div>
+        <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Место проведения</dt>
+        <dd class="mt-1 text-slate-900"><%= consultation.placeName ?? '—' %></dd>
+      </div>
+      <div>
+        <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500"><%= contactLabelByFormat[consultation.format] ?? 'Подключение / место' %></dt>
+        <dd class="mt-1 break-words text-slate-900">
+          <% if (consultation.locationDetails) { %>
+            <% if (consultation.format === 'ONLINE' && /^https?:\/\//i.test(consultation.locationDetails)) { %>
+              <a href="<%= consultation.locationDetails %>" target="_blank" rel="noopener noreferrer" class="break-all text-sky-700 underline hover:text-sky-900"><%= consultation.locationDetails %></a>
+            <% } else { %>
+              <%= consultation.locationDetails %>
+            <% } %>
+          <% } else { %>
+            —
+          <% } %>
+        </dd>
+      </div>
+      <div>
+        <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Статус консультации</dt>
+        <dd class="mt-2"><%- include('../partials/consultation-status-badge', { status: consultation.status }) %></dd>
+      </div>
+      <div>
+        <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">Статус оплаты</dt>
+        <dd class="mt-1 text-slate-900">
+          <%= paymentLabels[consultation.paymentStatus] ?? consultation.paymentStatus %>
+          <% if (payment && payment.paidAt) { %>
+            <span class="block text-sm text-slate-500">Оплачена <%= new Intl.DateTimeFormat('ru-RU', { dateStyle: 'short', timeStyle: 'short', timeZone: currentUser.timezone }).format(payment.paidAt) %></span>
+          <% } %>
+          <% if (payment && payment.refundedAt) { %>
+            <span class="block text-sm text-slate-500">Возврат <%= new Intl.DateTimeFormat('ru-RU', { dateStyle: 'short', timeStyle: 'short', timeZone: currentUser.timezone }).format(payment.refundedAt) %></span>
+          <% } %>
         </dd>
       </div>
     </dl>
 
-    <div class="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
-      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Подключение / место</p>
-      <p class="mt-1 break-words text-sm text-slate-800"><%= consultation.locationDetails ?? '—' %></p>
-    </div>
-
     <% if (consultation.clientNote) { %>
-      <div class="mt-4 rounded-xl border border-slate-200 bg-white p-4">
+      <div class="mt-5 rounded-xl border border-slate-200 bg-white p-4">
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Примечание консультанта</p>
         <p class="mt-1 whitespace-pre-line text-sm text-slate-800"><%= consultation.clientNote %></p>
       </div>
     <% } %>
 
-    <% if (consultation.cancellationReason) { %>
-      <div class="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
-        <strong>Причина отмены:</strong> <%= consultation.cancellationReason %>
+    <% if (isCancelled) { %>
+      <div class="mt-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+        <p class="font-semibold">Консультация отменена</p>
+        <dl class="mt-2 space-y-1">
+          <div>
+            <dt class="inline font-medium">Инициатор:</dt>
+            <dd class="inline"><%= cancellationInitiator ?? '—' %></dd>
+          </div>
+          <% if (consultation.cancelledAt) { %>
+            <div>
+              <dt class="inline font-medium">Дата и время отмены:</dt>
+              <dd class="inline"><%= new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long', timeStyle: 'short', timeZone: currentUser.timezone }).format(consultation.cancelledAt) %></dd>
+            </div>
+          <% } %>
+          <div>
+            <dt class="inline font-medium">Причина:</dt>
+            <dd class="inline"><%= consultation.cancellationReason || 'не указана' %></dd>
+          </div>
+          <% if (consultation.paymentStatus === 'REFUNDED') { %>
+            <div>
+              <dt class="inline font-medium">Оплата:</dt>
+              <dd class="inline">возвращена.</dd>
+            </div>
+          <% } %>
+        </dl>
       </div>
     <% } %>
+
     <% if (consultation.noShowReason) { %>
       <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-        <strong>Причина:</strong> <%= consultation.noShowReason %>
+        <strong>Причина несостоявшейся консультации:</strong> <%= consultation.noShowReason %>
+      </div>
+    <% } %>
+
+    <% if (canCancel) { %>
+      <div class="mt-8 border-t border-slate-200 pt-6">
+        <h2 class="text-lg font-semibold text-slate-900">Отмена консультации</h2>
+        <% if (refundOnCancel) { %>
+          <p class="mt-2 text-sm text-slate-600">
+            До начала консультации более 24 часов, поэтому оплата будет автоматически переведена в статус «Возвращена».
+            Возврат в демонстрационном режиме имитируется изменением статуса.
+          </p>
+        <% } else if (consultation.paymentStatus === 'PAID') { %>
+          <p class="mt-2 text-sm text-slate-600">
+            До начала консультации осталось 24 часа или меньше. Оплата не возвращается, её статус сохранится.
+          </p>
+        <% } else { %>
+          <p class="mt-2 text-sm text-slate-600">Отменить консультацию можно в любое время до её начала.</p>
+        <% } %>
+        <form action="/client/consultations/<%= consultation.id %>/cancel" method="post" class="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-4" data-confirm="Отменить консультацию?">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <label class="block">
+            <span class="mb-1 block text-xs font-semibold uppercase tracking-wider text-rose-900">Причина отмены (необязательно)</span>
+            <textarea name="reason" rows="2" maxlength="2000" placeholder="Укажите причину, если хотите"
+              class="w-full rounded-lg border border-rose-300 bg-white px-3 py-2 text-sm text-slate-900"></textarea>
+          </label>
+          <button type="submit" class="mt-3 rounded-lg bg-rose-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-600">
+            Отменить консультацию
+          </button>
+        </form>
+      </div>
+    <% } else if (consultation.status === 'SCHEDULED' && hasStarted) { %>
+      <div class="mt-8 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
+        Консультация уже началась, поэтому отменить её нельзя.
       </div>
     <% } %>
   </div>
